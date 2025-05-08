@@ -1,0 +1,24 @@
+﻿using BlogCoreBack.Domain.IRepositories;
+using BlogCoreBack.Infrastructure.Datos;
+using BlogCoreBack.Infrastructure.Repository;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BlogCoreBack.Infrastructure.IoC
+{
+    public static class DependencyInjection
+    {
+        public static IServiceCollection AddPersistenceServices(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+
+            services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+            services.AddScoped<IAuthRepository, AuthRepository>();
+
+
+            return services;
+        }
+    }
+}

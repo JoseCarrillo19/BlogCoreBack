@@ -1,0 +1,18 @@
+﻿using BlogCoreBack.Application.Interfaces;
+using BlogCoreBack.Application.Services;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BlogCoreBack.Application.IoC
+{
+    public static class DependencyInjection
+    {
+        public static IServiceCollection AddServices(this IServiceCollection services)
+        {
+            services.AddScoped<IRegistroService, RegistroService>();
+            services.AddScoped<ITokenService, TokenService>();
+            services.AddScoped<IAuthService, AuthService>();
+
+            return services;
+        }
+    }
+}
