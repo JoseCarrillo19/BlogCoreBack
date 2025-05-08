@@ -9,6 +9,11 @@
         public string PasswordHash { get; set; } = default!;
         public int RolId { get; set; }
         public DateTime FechaRegistro { get; set; } = DateTime.UtcNow;
+        public string PhoneNumber { get; set; } = default!;
+        public bool Activo { get; set; } = true;
+
+        public DateTime? FechaModificacion { get; set; }
+        public string? ModificadoPor { get; set; }
 
         public Rol? Rol { get; set; }
     }

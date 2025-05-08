@@ -1,4 +1,4 @@
-﻿using BlogCoreBack.Application.DTOs;
+﻿using BlogCoreBack.Application.DTOs.Auth;
 using BlogCoreBack.Domain.Entities;
 
 namespace BlogCoreBack.Application.Interfaces
@@ -8,6 +8,7 @@ namespace BlogCoreBack.Application.Interfaces
         Task<TokenResponse> GenerarTokensAsync(Usuario usuario);
         Task<TokenResponse> RefrescarTokenAsync(string refreshToken);
         bool ValidarAccessToken(string token);
-        Task<bool> CheckSessionAsync(string accessToken);
+        Task<bool> CheckSessionAsync(int idUser);
+        Task LogoutAsync(string refreshToken);
     }
 }

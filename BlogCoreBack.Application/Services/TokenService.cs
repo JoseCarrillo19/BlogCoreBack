@@ -1,4 +1,4 @@
-﻿using BlogCoreBack.Application.DTOs;
+﻿using BlogCoreBack.Application.DTOs.Auth;
 using BlogCoreBack.Application.Interfaces;
 using BlogCoreBack.Domain.Entities;
 using BlogCoreBack.Domain.IRepositories;
@@ -14,6 +14,7 @@ namespace BlogCoreBack.Application.Services
     {
         private readonly IConfiguration _config;
         private readonly IAuthRepository _usuarioRepo;
+        private static readonly TimeZoneInfo ColombiaZone = TimeZoneInfo.FindSystemTimeZoneById("SA Pacific Standard Time");
 
         public TokenService(IConfiguration config, IAuthRepository usuarioRepo)
         {
@@ -33,18 +34,22 @@ namespace BlogCoreBack.Application.Services
                 new Claim(ClaimTypes.Email, usuario.Email)
             };
 
+            var ahoraColombia = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, ColombiaZone);
+            var expiraAccessToken = ahoraColombia.AddMinutes(1);
+            var expiraRefreshToken = ahoraColombia.AddMinutes(10);
+
             var token = new JwtSecurityToken(
                 issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(5),
+                expires: expiraAccessToken,
                 signingCredentials: creds
             );
 
             var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
             var refreshToken = Guid.NewGuid().ToString();
 
-            await _usuarioRepo.SaveRefreshTokenAsync(usuario.Id, refreshToken, DateTime.UtcNow.AddMinutes(10));
+            await _usuarioRepo.SaveRefreshTokenAsync(usuario.Id, refreshToken, expiraRefreshToken);
 
             return new TokenResponse
             {
@@ -53,15 +58,20 @@ namespace BlogCoreBack.Application.Services
                 FirstName = usuario.FirstName,
                 LastName = usuario.LastName,
                 Email = usuario.Email,
+                PhoneNumber = usuario.PhoneNumber,
                 Rol = usuario.Rol?.Nombre ?? "Usuario"
             };
         }
 
 
+
         public async Task<TokenResponse> RefrescarTokenAsync(string refreshToken)
         {
+            var colombiaZone = TimeZoneInfo.FindSystemTimeZoneById("America/Bogota");
+            var colombiaNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, colombiaZone);
+
             var tokenValido = await _usuarioRepo.GetRefreshTokenAsync(refreshToken);
-            if (tokenValido == null || tokenValido.Expiration < DateTime.UtcNow)
+            if (tokenValido == null || tokenValido.Expiration < colombiaNow)
                 throw new Exception("Refresh token inválido o expirado");
 
             var usuario = await _usuarioRepo.GetByIdAsync(tokenValido.UsuarioId);
@@ -92,13 +102,12 @@ namespace BlogCoreBack.Application.Services
             }
         }
 
-        public async Task<bool> CheckSessionAsync(string accessToken)
+        public async Task<bool> CheckSessionAsync(int userId)
         {
-            var handler = new JwtSecurityTokenHandler();
-            var tokenValidado = handler.ReadJwtToken(accessToken);
-
-            var userId = int.Parse(tokenValidado.Claims.First(c => c.Type == ClaimTypes.NameIdentifier).Value);
             var refreshTokens = await _usuarioRepo.ObtenerTokensActivosPorUsuarioAsync(userId);
+
+            if (!refreshTokens.Any())
+                return false;
 
             if (refreshTokens.Count() > 1)
             {
@@ -107,6 +116,11 @@ namespace BlogCoreBack.Application.Services
             }
 
             return true;
+        }
+
+        public async Task LogoutAsync(string refreshToken)
+        {
+            await _usuarioRepo.InvalidateRefreshTokenAsync(refreshToken);
         }
 
     }

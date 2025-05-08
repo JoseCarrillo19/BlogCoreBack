@@ -1,10 +1,10 @@
-﻿using BlogCoreBack.Application.DTOs;
+﻿using BlogCoreBack.Application.DTOs.Auth;
 
 namespace BlogCoreBack.Application.Interfaces
 {
     public interface IAuthService
     {
-        Task<TokenResponse> LoginAsync(LoginRequest request);
+        Task<LoginResponse> LoginAsync(LoginRequest request);
         Task<TokenResponse> RefrescarTokenAsync(string refreshToken);
         Task<bool> CheckSessionAsync(string accessToken);
     }

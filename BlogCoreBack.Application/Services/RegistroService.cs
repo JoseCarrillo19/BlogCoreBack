@@ -1,4 +1,4 @@
-﻿using BlogCoreBack.Application.DTOs;
+﻿using BlogCoreBack.Application.DTOs.Auth;
 using BlogCoreBack.Application.Interfaces;
 using BlogCoreBack.Application.Utilities;
 using BlogCoreBack.Domain.Entities;
@@ -27,6 +27,7 @@ namespace BlogCoreBack.Application.Services
                 FirstName = request.FirstName,
                 LastName = request.LastName,
                 Email = request.Email,
+                PhoneNumber = request.PhoneNumber,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(passwordDesencriptado),
                 RolId = request.RolId
             };

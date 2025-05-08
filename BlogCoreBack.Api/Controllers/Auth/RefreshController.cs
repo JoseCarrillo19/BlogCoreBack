@@ -1,4 +1,4 @@
-﻿using BlogCoreBack.Application.DTOs;
+﻿using BlogCoreBack.Application.DTOs.Auth;
 using BlogCoreBack.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 

@@ -1,4 +1,4 @@
-﻿using BlogCoreBack.Application.DTOs;
+﻿using BlogCoreBack.Application.DTOs.Auth;
 
 namespace BlogCoreBack.Application.Interfaces
 {

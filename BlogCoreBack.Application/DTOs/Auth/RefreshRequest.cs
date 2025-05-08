@@ -1,4 +1,4 @@
-﻿namespace BlogCoreBack.Application.DTOs
+﻿namespace BlogCoreBack.Application.DTOs.Auth
 {
     public class RefreshRequest
     {

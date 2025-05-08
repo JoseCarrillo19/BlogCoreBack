@@ -1,4 +1,4 @@
-﻿using BlogCoreBack.Application.DTOs;
+﻿using BlogCoreBack.Application.DTOs.Auth;
 using BlogCoreBack.Application.Interfaces;
 using BlogCoreBack.Application.Utilities;
 using BlogCoreBack.Domain.IRepositories;
@@ -10,18 +10,37 @@ namespace BlogCoreBack.Application.Services
         private readonly IUsuarioRepository _repo = repo;
         private readonly ITokenService _tokenService = tokenService;
 
-        public async Task<TokenResponse> LoginAsync(LoginRequest request)
+        public async Task<LoginResponse> LoginAsync(LoginRequest request)
         {
             var user = await _repo.ObtenerPorEmailAsync(request.Email);
-            if (user is null) throw new Exception("Credenciales inválidas.");
+            if (user is null)
+            {
+                return new LoginResponse
+                {
+                    Status = false,
+                    Message = "Credenciales inválidas (usuario no encontrado)"
+                };
+            }
 
             var rawPassword = EncriptadorAES.Decrypt(request.Password);
             var passwordOk = BCrypt.Net.BCrypt.Verify(rawPassword, user.PasswordHash);
 
             if (!passwordOk)
-                throw new Exception("Credenciales inválidas.");
+            {
+                return new LoginResponse
+                {
+                    Status = false,
+                    Message = "Credenciales inválidas (contraseña incorrecta)"
+                };
+            }
 
-            return await _tokenService.GenerarTokensAsync(user);
+            var tokens = await _tokenService.GenerarTokensAsync(user);
+            return new LoginResponse
+            {
+                Status = true,
+                Message = "Login exitoso",
+                Data = tokens
+            };
         }
 
         public async Task<TokenResponse> RefrescarTokenAsync(string refreshToken)
