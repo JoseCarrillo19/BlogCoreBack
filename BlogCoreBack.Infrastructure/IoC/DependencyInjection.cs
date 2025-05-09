@@ -16,6 +16,11 @@ namespace BlogCoreBack.Infrastructure.IoC
 
             services.AddScoped<IUsuarioRepository, UsuarioRepository>();
             services.AddScoped<IAuthRepository, AuthRepository>();
+            services.AddScoped<IUsuarioControlRepository, UsuarioControlRepository>();
+
+            services.AddScoped<IAnuncioRepository, AnuncioRepository>();
+            services.AddScoped<IEventoRepository, EventoRepository>();
+            services.AddScoped<IPublicacionRepository, PublicacionRepository>();
 
 
             return services;

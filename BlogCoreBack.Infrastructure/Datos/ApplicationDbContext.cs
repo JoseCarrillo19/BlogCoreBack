@@ -8,5 +8,10 @@ namespace BlogCoreBack.Infrastructure.Datos
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<Rol> Roles { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<Publicacion> Publicaciones { get; set; }
+        public DbSet<Evento> Eventos { get; set; }
+        public DbSet<Anuncio> Anuncios { get; set; }
+
+
     }
 }

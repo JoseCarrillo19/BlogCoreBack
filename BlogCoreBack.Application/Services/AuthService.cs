@@ -13,6 +13,16 @@ namespace BlogCoreBack.Application.Services
         public async Task<LoginResponse> LoginAsync(LoginRequest request)
         {
             var user = await _repo.ObtenerPorEmailAsync(request.Email);
+
+            if (!user!.Activo)
+            {
+                return new LoginResponse
+                {
+                    Status = false,
+                    Message = "Tu cuenta ha sido bloqueada. Contacta al Super Administrador para más información."
+                };
+            }
+
             if (user is null)
             {
                 return new LoginResponse

@@ -11,6 +11,11 @@ namespace BlogCoreBack.Application.IoC
             services.AddScoped<IRegistroService, RegistroService>();
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IUsuarioService, UsuarioService>();
+
+            services.AddScoped<IAnuncioService, AnuncioService>();
+            services.AddScoped<IEventoService, EventoService>();
+            services.AddScoped<IPublicacionService, PublicacionService>();
 
             return services;
         }

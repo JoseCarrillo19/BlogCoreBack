@@ -9,5 +9,7 @@
         public int RolId { get; set; }
         public string PhoneNumber { get; set; } = default!;
         public bool Activo { get; set; }
+
+        public string? ModificadoPor { get; set; }
     }
 }
