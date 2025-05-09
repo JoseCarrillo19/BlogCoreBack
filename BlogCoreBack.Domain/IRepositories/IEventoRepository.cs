@@ -9,5 +9,6 @@ namespace BlogCoreBack.Domain.IRepositories
         Task<int> CreateAsync(Evento entity);
         Task<bool> UpdateAsync(Evento entity);
         Task<bool> DeleteAsync(int id);
+        Task<IEnumerable<Evento>> GetByFechaAsync(DateTime fecha);
     }
 }

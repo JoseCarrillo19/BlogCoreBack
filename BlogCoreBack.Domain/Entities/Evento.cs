@@ -11,5 +11,7 @@
         public DateTime? FechaModificacion { get; set; }
         public string CreadoPor { get; set; } = default!;
         public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
+        public DateTime FechaEvento { get; set; }
+
     }
 }

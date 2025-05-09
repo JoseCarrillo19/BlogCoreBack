@@ -10,7 +10,7 @@
         public string? VideoYoutubeUrl { get; set; }
         public string Categoria { get; set; } = default!;
 
-        public byte[]? Imagen { get; set; }
+        public string? Imagen { get; set; }
         public byte[]? DocumentoPdf { get; set; }
 
         public string CreadoPor { get; set; } = default!;

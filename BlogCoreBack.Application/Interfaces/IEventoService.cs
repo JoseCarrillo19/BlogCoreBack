@@ -9,5 +9,6 @@ namespace BlogCoreBack.Application.Interfaces
         Task<int> CreateAsync(EventoCreateDto dto);
         Task<bool> UpdateAsync(EventoEditDto dto);
         Task<bool> DeleteAsync(int id);
+        Task<IEnumerable<EventoResponseDto>> GetByFechaAsync(DateTime fecha);
     }
 }

@@ -26,6 +26,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
 
         [Authorize]
         [HttpGet("{id}")]
+        [Consumes("multipart/form-data")]
         public async Task<ActionResult<EventoResponseDto>> GetById(int id)
         {
             var evento = await _eventoService.GetByIdAsync(id);
@@ -36,7 +37,8 @@ namespace BlogCoreBack.Api.Controllers.Creacion
 
         [Authorize]
         [HttpPost]
-        public async Task<ActionResult<int>> Create([FromBody] EventoCreateDto dto)
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<int>> Create([FromForm] EventoCreateDto dto)
         {
             var id = await _eventoService.CreateAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id }, id);
@@ -44,7 +46,8 @@ namespace BlogCoreBack.Api.Controllers.Creacion
 
         [Authorize]
         [HttpPut("{id}")]
-        public async Task<ActionResult> Update(int id, [FromBody] EventoEditDto dto)
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult> Update(int id, [FromForm] EventoEditDto dto)
         {
             if (id != dto.Id) return BadRequest();
 
@@ -59,5 +62,14 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             var deleted = await _eventoService.DeleteAsync(id);
             return deleted ? NoContent() : NotFound();
         }
+
+        [Authorize]
+        [HttpGet("por-fecha")]
+        public async Task<ActionResult<IEnumerable<EventoResponseDto>>> GetByFecha([FromQuery] DateTime fecha)
+        {
+            var eventos = await _eventoService.GetByFechaAsync(fecha);
+            return Ok(eventos);
+        }
+
     }
 }

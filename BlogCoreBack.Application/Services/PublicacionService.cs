@@ -27,7 +27,7 @@ namespace BlogCoreBack.Application.Services
                 DescripcionLarga = p.DescripcionLarga,
                 VideoYoutubeUrl = p.VideoYoutubeUrl,
                 Categoria = p.Categoria,
-                Imagen = p.Imagen,
+                Imagen = p.Imagen != null ? $"data:image/png;base64,{Convert.ToBase64String(p.Imagen)}" : null,
                 DocumentoPdf = p.DocumentoPdf,
                 CreadoPor = p.CreadoPor,
                 ModificadoPor = p.ModificadoPor,
@@ -50,7 +50,7 @@ namespace BlogCoreBack.Application.Services
                 DescripcionLarga = p.DescripcionLarga,
                 VideoYoutubeUrl = p.VideoYoutubeUrl,
                 Categoria = p.Categoria,
-                Imagen = p.Imagen,
+                Imagen = p.Imagen != null ? $"data:image/png;base64,{Convert.ToBase64String(p.Imagen)}" : null,
                 DocumentoPdf = p.DocumentoPdf,
                 CreadoPor = p.CreadoPor,
                 ModificadoPor = p.ModificadoPor,
@@ -61,6 +61,23 @@ namespace BlogCoreBack.Application.Services
 
         public async Task<int> CreateAsync(PublicacionCreateDto dto)
         {
+            byte[]? imagenBytes = null;
+            byte[]? documentoBytes = null;
+
+            if (dto.Imagen != null)
+            {
+                using var ms = new MemoryStream();
+                await dto.Imagen.CopyToAsync(ms);
+                imagenBytes = ms.ToArray();
+            }
+
+            if (dto.DocumentoPdf != null)
+            {
+                using var ms = new MemoryStream();
+                await dto.DocumentoPdf.CopyToAsync(ms);
+                documentoBytes = ms.ToArray();
+            }
+
             var entity = new Publicacion
             {
                 TituloCorto = dto.TituloCorto,
@@ -69,8 +86,8 @@ namespace BlogCoreBack.Application.Services
                 DescripcionLarga = dto.DescripcionLarga,
                 VideoYoutubeUrl = dto.VideoYoutubeUrl,
                 Categoria = dto.Categoria,
-                Imagen = dto.Imagen,
-                DocumentoPdf = dto.DocumentoPdf,
+                Imagen = imagenBytes,
+                DocumentoPdf = documentoBytes,
                 CreadoPor = dto.CreadoPor,
                 FechaCreacion = DateTime.UtcNow
             };
@@ -78,8 +95,26 @@ namespace BlogCoreBack.Application.Services
             return await _repo.CreateAsync(entity);
         }
 
+
         public async Task<bool> UpdateAsync(PublicacionEditDto dto)
         {
+            byte[]? imagenBytes = null;
+            byte[]? documentoBytes = null;
+
+            if (dto.Imagen != null)
+            {
+                using var ms = new MemoryStream();
+                await dto.Imagen.CopyToAsync(ms);
+                imagenBytes = ms.ToArray();
+            }
+
+            if (dto.DocumentoPdf != null)
+            {
+                using var ms = new MemoryStream();
+                await dto.DocumentoPdf.CopyToAsync(ms);
+                documentoBytes = ms.ToArray();
+            }
+            var p = await _repo.GetByIdAsync(dto.Id);
             var entity = new Publicacion
             {
                 Id = dto.Id,
@@ -89,14 +124,16 @@ namespace BlogCoreBack.Application.Services
                 DescripcionLarga = dto.DescripcionLarga,
                 VideoYoutubeUrl = dto.VideoYoutubeUrl,
                 Categoria = dto.Categoria,
-                Imagen = dto.Imagen,
-                DocumentoPdf = dto.DocumentoPdf,
+                Imagen = imagenBytes,
+                CreadoPor = p.CreadoPor,
+                DocumentoPdf = documentoBytes,
                 ModificadoPor = dto.ModificadoPor,
                 FechaModificacion = DateTime.UtcNow
             };
 
             return await _repo.UpdateAsync(entity);
         }
+
 
         public async Task<bool> DeleteAsync(int id)
         {

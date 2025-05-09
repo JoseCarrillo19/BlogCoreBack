@@ -40,7 +40,8 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         // POST: api/publicaciones
         [Authorize]
         [HttpPost]
-        public async Task<ActionResult<int>> Create([FromBody] PublicacionCreateDto dto)
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<int>> Create([FromForm] PublicacionCreateDto dto)
         {
             var id = await _publicacionService.CreateAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id }, id);
@@ -49,7 +50,8 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         // PUT: api/publicaciones/5
         [Authorize]
         [HttpPut("{id}")]
-        public async Task<ActionResult> Update(int id, [FromBody] PublicacionEditDto dto)
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult> Update(int id, [FromForm] PublicacionEditDto dto)
         {
             if (id != dto.Id)
                 return BadRequest("ID del recurso no coincide con el payload.");
@@ -72,5 +74,17 @@ namespace BlogCoreBack.Api.Controllers.Creacion
 
             return NoContent();
         }
+
+        [Authorize]
+        [HttpGet("{id}/descargar-pdf")]
+        public async Task<IActionResult> DescargarPdf(int id)
+        {
+            var publicacion = await _publicacionService.GetByIdAsync(id);
+            if (publicacion?.DocumentoPdf == null)
+                return NotFound("El documento PDF no existe.");
+
+            return File(publicacion.DocumentoPdf, "application/pdf", $"publicacion_{id}.pdf");
+        }
+
     }
 }

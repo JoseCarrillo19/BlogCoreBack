@@ -50,5 +50,13 @@ namespace BlogCoreBack.Infrastructure.Repository
             await _context.SaveChangesAsync();
             return true;
         }
+
+        public async Task<IEnumerable<Evento>> GetByFechaAsync(DateTime fecha)
+        {
+            return await _context.Eventos
+                .Where(e => e.FechaEvento.Date == fecha.Date)
+                .ToListAsync();
+        }
+
     }
 }
