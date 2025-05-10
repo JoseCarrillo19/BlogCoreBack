@@ -22,6 +22,7 @@ namespace BlogCoreBack.Infrastructure.IoC
             services.AddScoped<IEventoRepository, EventoRepository>();
             services.AddScoped<IPublicacionRepository, PublicacionRepository>();
             services.AddScoped<ISliderRepository, SliderRepository>();
+            services.AddScoped<IVersiculoRepository, VersiculoRepository>();
 
 
             return services;

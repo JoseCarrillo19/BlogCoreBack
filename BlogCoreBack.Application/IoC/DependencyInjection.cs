@@ -17,6 +17,7 @@ namespace BlogCoreBack.Application.IoC
             services.AddScoped<IEventoService, EventoService>();
             services.AddScoped<IPublicacionService, PublicacionService>();
             services.AddScoped<ISliderService, SliderService>();
+            services.AddScoped<IVersiculoService, VersiculoService>();
 
             return services;
         }

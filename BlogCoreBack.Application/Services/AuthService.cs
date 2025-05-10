@@ -14,21 +14,21 @@ namespace BlogCoreBack.Application.Services
         {
             var user = await _repo.ObtenerPorEmailAsync(request.Email);
 
-            if (!user!.Activo)
-            {
-                return new LoginResponse
-                {
-                    Status = false,
-                    Message = "Tu cuenta ha sido bloqueada. Contacta al Super Administrador para más información."
-                };
-            }
-
             if (user is null)
             {
                 return new LoginResponse
                 {
                     Status = false,
                     Message = "Credenciales inválidas (usuario no encontrado)"
+                };
+            }
+
+            if (!user!.Activo)
+            {
+                return new LoginResponse
+                {
+                    Status = false,
+                    Message = "Tu cuenta ha sido bloqueada. Contacta al Super Administrador para más información."
                 };
             }
 
