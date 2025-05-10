@@ -11,6 +11,7 @@ namespace BlogCoreBack.Infrastructure.Datos
         public DbSet<Publicacion> Publicaciones { get; set; }
         public DbSet<Evento> Eventos { get; set; }
         public DbSet<Anuncio> Anuncios { get; set; }
+        public DbSet<Slider> Sliders { get; set; }
 
 
     }

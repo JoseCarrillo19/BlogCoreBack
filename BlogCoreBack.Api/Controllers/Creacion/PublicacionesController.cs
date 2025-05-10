@@ -17,7 +17,6 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         }
 
         // GET: api/publicaciones
-        [Authorize]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<PublicacionResponseDto>>> GetAll()
         {
@@ -26,7 +25,6 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         }
 
         // GET: api/publicaciones/5
-        [Authorize]
         [HttpGet("{id}")]
         public async Task<ActionResult<PublicacionResponseDto>> GetById(int id)
         {
@@ -75,7 +73,6 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return NoContent();
         }
 
-        [Authorize]
         [HttpGet("{id}/descargar-pdf")]
         public async Task<IActionResult> DescargarPdf(int id)
         {
