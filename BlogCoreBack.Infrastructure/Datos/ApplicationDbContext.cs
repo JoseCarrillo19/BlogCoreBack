@@ -13,6 +13,7 @@ namespace BlogCoreBack.Infrastructure.Datos
         public DbSet<Anuncio> Anuncios { get; set; }
         public DbSet<Slider> Sliders { get; set; }
         public DbSet<Versiculo> Versiculos { get; set; }
+        public DbSet<Categoria> Categorias { get; set; }
 
 
     }
