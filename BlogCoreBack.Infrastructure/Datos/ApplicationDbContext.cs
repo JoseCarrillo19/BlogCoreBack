@@ -1,4 +1,5 @@
 ﻿using BlogCoreBack.Domain.Entities;
+using BlogCoreBack.Domain.Entities.Curso;
 using Microsoft.EntityFrameworkCore;
 
 namespace BlogCoreBack.Infrastructure.Datos
@@ -15,6 +16,34 @@ namespace BlogCoreBack.Infrastructure.Datos
         public DbSet<Versiculo> Versiculos { get; set; }
         public DbSet<Categoria> Categorias { get; set; }
 
+        public DbSet<Curso> Cursos { get; set; }
+        public DbSet<Modulo> Modulos { get; set; }
+        public DbSet<Leccion> Lecciones { get; set; }
+        public DbSet<Pregunta> Preguntas { get; set; }
+        public DbSet<OpcionPregunta> OpcionesPregunta { get; set; }
+        public DbSet<CursoProgresoUsuario> CursoProgresoUsuarios { get; set; }
 
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Curso>()
+                .HasOne(c => c.Autor)
+                .WithMany()
+                .HasForeignKey(c => c.AutorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<CursoProgresoUsuario>()
+                .HasOne(p => p.Usuario)
+                .WithMany()
+                .HasForeignKey(p => p.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<CursoProgresoUsuario>()
+                .HasOne(p => p.Curso)
+                .WithMany(c => c.CursoProgresoUsuarios)
+                .HasForeignKey(p => p.CursoId)
+                .OnDelete(DeleteBehavior.Restrict);
+        }
     }
 }

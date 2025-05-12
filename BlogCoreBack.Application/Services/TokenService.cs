@@ -53,6 +53,7 @@ namespace BlogCoreBack.Application.Services
 
             return new TokenResponse
             {
+                Id = usuario.Id,
                 AccessToken = accessToken,
                 RefreshToken = refreshToken,
                 FirstName = usuario.FirstName,

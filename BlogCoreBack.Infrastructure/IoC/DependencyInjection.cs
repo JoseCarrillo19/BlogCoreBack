@@ -25,6 +25,10 @@ namespace BlogCoreBack.Infrastructure.IoC
             services.AddScoped<IVersiculoRepository, VersiculoRepository>();
             services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 
+            services.AddScoped<ICursoRepository, CursoRepository>();
+            services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            services.AddScoped<ICursoProgresoRepository, CursoProgresoRepository>();
+
 
             return services;
         }
