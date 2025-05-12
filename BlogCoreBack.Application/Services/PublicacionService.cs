@@ -8,10 +8,12 @@ namespace BlogCoreBack.Application.Services
     public class PublicacionService : IPublicacionService
     {
         private readonly IPublicacionRepository _repo;
+        private readonly ICategoriaRepository _categoriaRepository;
 
-        public PublicacionService(IPublicacionRepository repo)
+        public PublicacionService(IPublicacionRepository repo, ICategoriaRepository categoriaRepository)
         {
             _repo = repo;
+            _categoriaRepository = categoriaRepository;
         }
 
         public async Task<IEnumerable<PublicacionResponseDto>> GetAllAsync()
@@ -26,7 +28,7 @@ namespace BlogCoreBack.Application.Services
                 DescripcionCorta = p.DescripcionCorta,
                 DescripcionLarga = p.DescripcionLarga,
                 VideoYoutubeUrl = p.VideoYoutubeUrl,
-                Categoria = p.Categoria,
+                Categoria = p.Categoria?.Nombre ?? "Sin categoría",
                 Imagen = p.Imagen != null ? $"data:image/png;base64,{Convert.ToBase64String(p.Imagen)}" : null,
                 DocumentoPdf = p.DocumentoPdf,
                 CreadoPor = p.CreadoPor,
@@ -49,7 +51,7 @@ namespace BlogCoreBack.Application.Services
                 DescripcionCorta = p.DescripcionCorta,
                 DescripcionLarga = p.DescripcionLarga,
                 VideoYoutubeUrl = p.VideoYoutubeUrl,
-                Categoria = p.Categoria,
+                Categoria = p.Categoria?.Nombre ?? "Sin categoría",
                 Imagen = p.Imagen != null ? $"data:image/png;base64,{Convert.ToBase64String(p.Imagen)}" : null,
                 DocumentoPdf = p.DocumentoPdf,
                 CreadoPor = p.CreadoPor,
@@ -85,7 +87,7 @@ namespace BlogCoreBack.Application.Services
                 DescripcionCorta = dto.DescripcionCorta,
                 DescripcionLarga = dto.DescripcionLarga,
                 VideoYoutubeUrl = dto.VideoYoutubeUrl,
-                Categoria = dto.Categoria,
+                CategoriaId = dto.CategoriaId,
                 Imagen = imagenBytes,
                 DocumentoPdf = documentoBytes,
                 CreadoPor = dto.CreadoPor,
@@ -123,7 +125,7 @@ namespace BlogCoreBack.Application.Services
                 DescripcionCorta = dto.DescripcionCorta,
                 DescripcionLarga = dto.DescripcionLarga,
                 VideoYoutubeUrl = dto.VideoYoutubeUrl,
-                Categoria = dto.Categoria,
+                CategoriaId = dto.CategoriaId,
                 Imagen = imagenBytes,
                 CreadoPor = p.CreadoPor,
                 DocumentoPdf = documentoBytes,

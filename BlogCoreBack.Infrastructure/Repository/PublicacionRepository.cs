@@ -16,12 +16,16 @@ namespace BlogCoreBack.Infrastructure.Repository
 
         public async Task<IEnumerable<Publicacion>> GetAllAsync()
         {
-            return await _context.Publicaciones.ToListAsync();
+            return await _context.Publicaciones
+                .Include(p => p.Categoria)
+                .ToListAsync();
         }
 
         public async Task<Publicacion?> GetByIdAsync(int id)
         {
-            return await _context.Publicaciones.FindAsync(id);
+            return await _context.Publicaciones
+             .Include(p => p.Categoria)
+             .FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task<int> CreateAsync(Publicacion entity)

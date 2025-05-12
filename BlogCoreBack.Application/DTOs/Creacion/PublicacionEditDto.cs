@@ -10,7 +10,7 @@ namespace BlogCoreBack.Application.DTOs.Creacion
         public string DescripcionCorta { get; set; } = default!;
         public string DescripcionLarga { get; set; } = default!;
         public string? VideoYoutubeUrl { get; set; }
-        public string Categoria { get; set; } = default!;
+        public int CategoriaId { get; set; }
 
         public IFormFile? Imagen { get; set; }
         public IFormFile? DocumentoPdf { get; set; }

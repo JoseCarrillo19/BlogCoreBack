@@ -135,9 +135,8 @@ namespace BlogCoreBack.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Categoria")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("CategoriaId")
+                        .HasColumnType("int");
 
                     b.Property<string>("CreadoPor")
                         .IsRequired()
@@ -178,6 +177,8 @@ namespace BlogCoreBack.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
 
                     b.ToTable("Publicaciones");
                 });
@@ -355,6 +356,17 @@ namespace BlogCoreBack.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Versiculos");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Publicacion", b =>
+                {
+                    b.HasOne("BlogCoreBack.Domain.Entities.Categoria", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
                 });
 
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.RefreshToken", b =>

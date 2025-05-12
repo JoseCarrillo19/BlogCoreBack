@@ -11,11 +11,12 @@
         public byte[]? Imagen { get; set; }         
         public byte[]? DocumentoPdf { get; set; }
 
-        public string Categoria { get; set; } = default!;
+        public int CategoriaId { get; set; } = default!;
 
         public string CreadoPor { get; set; } = default!;
         public string? ModificadoPor { get; set; }
         public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
         public DateTime? FechaModificacion { get; set; }
+        public Categoria? Categoria { get; set; }
     }
 }
