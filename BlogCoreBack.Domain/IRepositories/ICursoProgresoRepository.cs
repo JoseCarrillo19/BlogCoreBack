@@ -12,6 +12,7 @@ namespace BlogCoreBack.Domain.IRepositories
         Task<int> ObtenerLeccionesCompletadasAsync(int cursoId, int usuarioId);
         Task<List<Curso>> GetCursosDisponiblesParaUsuarioAsync(int usuarioId);
         Task<Curso?> ObtenerCursoCompletoParaUsuarioAsync(int cursoId, int usuarioId);
+        void Update(CursoProgresoUsuario progreso);
         Task SaveAsync();
     }
 

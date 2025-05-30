@@ -30,6 +30,9 @@ namespace BlogCoreBack.Infrastructure.Repository
                     .ThenInclude(c => c.CursoProgresoUsuarios) 
                 .Where(x => x.UsuarioId == usuarioId);
 
+            if (!soloCompletados)
+                query = query.Where(x => x.Estado != "Completado");
+
             if (soloCompletados)
                 query = query.Where(x => x.Estado == "Completado");
 
@@ -75,6 +78,11 @@ namespace BlogCoreBack.Infrastructure.Repository
                         .ThenInclude(l => l.Preguntas.OrderBy(p => p.Orden))
                             .ThenInclude(p => p.Opciones)
                 .FirstOrDefaultAsync(c => c.Id == cursoId);
+        }
+
+        public void Update(CursoProgresoUsuario progreso)
+        {
+            _context.CursoProgresoUsuarios.Update(progreso);
         }
 
     }

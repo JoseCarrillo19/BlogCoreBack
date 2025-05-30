@@ -83,6 +83,8 @@ namespace BlogCoreBack.Application.Services
             var completadas = await _cursoProgresoRepository.ObtenerLeccionesCompletadasAsync(dto.CursoId, dto.UsuarioId);
 
             progreso.PorcentajeCompletado = (int)Math.Round((double)(completadas * 100) / totalLecciones);
+
+            _cursoProgresoRepository.Update(progreso);
             await _cursoProgresoRepository.SaveAsync();
         }
 
@@ -96,6 +98,8 @@ namespace BlogCoreBack.Application.Services
             progreso.FechaFinalizacion = DateTime.UtcNow;
             progreso.CalificacionFinal = dto.CalificacionFinal ?? 0;
             progreso.PorcentajeCompletado = 100;
+
+            _cursoProgresoRepository.Update(progreso);
 
             await _cursoProgresoRepository.SaveAsync();
         }

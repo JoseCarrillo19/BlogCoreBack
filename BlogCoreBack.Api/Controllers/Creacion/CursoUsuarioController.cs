@@ -1,5 +1,6 @@
 ﻿using BlogCoreBack.Application.DTOs.Creacion.Cursos;
 using BlogCoreBack.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BlogCoreBack.Api.Controllers.Creacion
@@ -18,6 +19,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         /// <summary>
         /// Inscribe al usuario en un curso.
         /// </summary>
+        [Authorize]
         [HttpPost("inscribirse")]
         public async Task<IActionResult> Inscribirse([FromBody] CursoInscripcionDto dto)
         {
@@ -36,6 +38,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         /// <summary>
         /// Obtiene los cursos del usuario (en progreso o finalizados).
         /// </summary>
+        [Authorize]
         [HttpGet("mis-cursos")]
         public async Task<IActionResult> MisCursos([FromQuery] int usuarioId, [FromQuery] bool soloCompletados = false)
         {
@@ -46,6 +49,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         /// <summary>
         /// Marca una lección como vista y actualiza el progreso.
         /// </summary>
+        [Authorize]
         [HttpPost("marcar-leccion")]
         public async Task<IActionResult> MarcarLeccion([FromBody] CursoProgresoLeccionDto dto)
         {
@@ -56,6 +60,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         /// <summary>
         /// Finaliza un curso con calificación opcional.
         /// </summary>
+        [Authorize]
         [HttpPost("finalizar")]
         public async Task<IActionResult> FinalizarCurso([FromBody] CursoFinalizacionDto dto)
         {
@@ -66,6 +71,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         /// <summary>
         /// Obtiene el porcentaje actual de progreso en un curso.
         /// </summary>
+        [Authorize]
         [HttpGet("progreso")]
         public async Task<IActionResult> ObtenerProgreso([FromQuery] int cursoId, [FromQuery] int usuarioId)
         {
@@ -73,6 +79,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(new { cursoId, usuarioId, porcentaje });
         }
 
+        [Authorize]
         [HttpGet("detalle")]
         public async Task<IActionResult> ObtenerCursoDetalle([FromQuery] int cursoId, [FromQuery] int usuarioId)
         {

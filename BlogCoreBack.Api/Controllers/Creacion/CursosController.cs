@@ -1,6 +1,7 @@
 ﻿using BlogCoreBack.Application.DTOs.Creacion.Cursos;
 using BlogCoreBack.Application.Interfaces;
 using BlogCoreBack.Domain.Entities.Curso;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BlogCoreBack.Api.Controllers.Creacion
@@ -19,6 +20,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         /// <summary>
         /// Crea un nuevo curso completo con módulos, lecciones y preguntas.
         /// </summary>
+        [Authorize]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> CrearCurso([FromForm] CursoCreateDto dto)
