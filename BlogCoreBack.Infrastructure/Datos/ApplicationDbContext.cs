@@ -22,6 +22,9 @@ namespace BlogCoreBack.Infrastructure.Datos
         public DbSet<Pregunta> Preguntas { get; set; }
         public DbSet<OpcionPregunta> OpcionesPregunta { get; set; }
         public DbSet<CursoProgresoUsuario> CursoProgresoUsuarios { get; set; }
+        public DbSet<Reaccion> Reacciones { get; set; }
+        public DbSet<Comentario> Comentarios { get; set; }
+        public DbSet<VistaPublicacion> VistaPublicaciones { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -44,6 +47,16 @@ namespace BlogCoreBack.Infrastructure.Datos
                 .WithMany(c => c.CursoProgresoUsuarios)
                 .HasForeignKey(p => p.CursoId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Comentario>()
+               .HasOne(c => c.Publicacion)
+               .WithMany()
+               .HasForeignKey(c => c.PublicacionId);
+
+            modelBuilder.Entity<Comentario>()
+                .HasOne(c => c.Usuario)
+                .WithMany()
+                .HasForeignKey(c => c.UsuarioId);
         }
     }
 }

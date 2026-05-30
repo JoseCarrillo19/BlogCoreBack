@@ -34,9 +34,12 @@ namespace BlogCoreBack.Application.Services
                 new Claim(ClaimTypes.Email, usuario.Email)
             };
 
-            var ahoraColombia = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, ColombiaZone);
-            var expiraAccessToken = ahoraColombia.AddMinutes(1);
-            var expiraRefreshToken = ahoraColombia.AddMinutes(10);
+            //var ahoraColombia = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, ColombiaZone);
+            //var expiraAccessToken = ahoraColombia.AddMinutes(1);
+            //var expiraRefreshToken = ahoraColombia.AddMinutes(10);
+
+            var expiraAccessToken = DateTime.UtcNow.AddMinutes(50);
+            var expiraRefreshToken = DateTime.UtcNow.AddMinutes(60);
 
             var token = new JwtSecurityToken(
                 issuer: _config["Jwt:Issuer"],

@@ -5,14 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BlogCoreBack.Infrastructure.Repository
 {
-    public class PublicacionRepository : IPublicacionRepository
+    public class PublicacionRepository(ApplicationDbContext context) : IPublicacionRepository
     {
-        private readonly ApplicationDbContext _context;
-
-        public PublicacionRepository(ApplicationDbContext context)
-        {
-            _context = context;
-        }
+        private readonly ApplicationDbContext _context = context;
 
         public async Task<IEnumerable<Publicacion>> GetAllAsync()
         {
@@ -53,6 +48,18 @@ namespace BlogCoreBack.Infrastructure.Repository
             _context.Publicaciones.Remove(entity);
             await _context.SaveChangesAsync();
             return true;
+        }
+
+        public async Task RegistrarVistaAsync(VistaPublicacion vista)
+        {
+            _context.VistaPublicaciones.Add(vista);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<int> ObtenerTotalVistasAsync(int publicacionId)
+        {
+            return await _context.VistaPublicaciones
+                .CountAsync(v => v.PublicacionId == publicacionId);
         }
     }
 }

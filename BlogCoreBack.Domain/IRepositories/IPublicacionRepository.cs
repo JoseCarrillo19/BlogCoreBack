@@ -9,5 +9,7 @@ namespace BlogCoreBack.Domain.IRepositories
         Task<int> CreateAsync(Publicacion entity);
         Task<bool> UpdateAsync(Publicacion entity);
         Task<bool> DeleteAsync(int id);
+        Task RegistrarVistaAsync(VistaPublicacion vista);
+        Task<int> ObtenerTotalVistasAsync(int publicacionId);
     }
 }

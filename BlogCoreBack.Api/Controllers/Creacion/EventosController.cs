@@ -7,16 +7,10 @@ namespace BlogCoreBack.Api.Controllers.Creacion
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class EventosController : ControllerBase
+    public class EventosController(IEventoService eventoService) : ControllerBase
     {
-        private readonly IEventoService _eventoService;
+        private readonly IEventoService _eventoService = eventoService;
 
-        public EventosController(IEventoService eventoService)
-        {
-            _eventoService = eventoService;
-        }
-
-        [Authorize]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<EventoResponseDto>>> GetAll()
         {

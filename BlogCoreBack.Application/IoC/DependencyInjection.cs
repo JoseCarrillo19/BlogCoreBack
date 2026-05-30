@@ -21,6 +21,8 @@ namespace BlogCoreBack.Application.IoC
             services.AddScoped<ICategoriaService, CategoriaService>();
             services.AddScoped<ICursoService, CursoService>();
             services.AddScoped<ICursoUsuarioService, CursoUsuarioService>();
+            services.AddScoped<IReaccionService, ReaccionService>();
+            services.AddScoped<IComentarioService, ComentarioService>();
 
             return services;
         }

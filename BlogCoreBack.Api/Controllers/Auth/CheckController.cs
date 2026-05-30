@@ -12,7 +12,7 @@ namespace BlogCoreBack.Api.Controllers.Auth
     {
         private readonly ITokenService _authService = authService;
 
-        [Authorize]
+       // [Authorize]
         [HttpPost("check-session")]
         public async Task<IActionResult> CheckSession([FromBody] CheckSessionRequest request)
         {

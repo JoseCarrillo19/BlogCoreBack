@@ -83,5 +83,21 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return File(publicacion.DocumentoPdf, "application/pdf", $"publicacion_{id}.pdf");
         }
 
+        [Authorize]
+        [HttpPost("registrar/{publicacionId}")]
+        public async Task<IActionResult> RegistrarVista(int publicacionId, [FromQuery] int? usuarioId = null)
+        {
+            await _publicacionService.RegistrarVistaAsync(publicacionId, usuarioId);
+            return Ok(new { mensaje = "Vista registrada correctamente" });
+        }
+
+        [Authorize]
+        [HttpGet("total/{publicacionId}")]
+        public async Task<IActionResult> ObtenerTotalVistas(int publicacionId)
+        {
+            var total = await _publicacionService.ObtenerTotalVistasAsync(publicacionId);
+            return Ok(new { publicacionId, totalVistas = total });
+        }
+
     }
 }

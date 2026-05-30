@@ -141,5 +141,21 @@ namespace BlogCoreBack.Application.Services
         {
             return await _repo.DeleteAsync(id);
         }
+
+        public async Task RegistrarVistaAsync(int publicacionId, int? usuarioId = null)
+        {
+            var vista = new VistaPublicacion
+            {
+                PublicacionId = publicacionId,
+                UsuarioId = usuarioId
+            };
+
+            await _repo.RegistrarVistaAsync(vista);
+        }
+
+        public async Task<int> ObtenerTotalVistasAsync(int publicacionId)
+        {
+            return await _repo.ObtenerTotalVistasAsync(publicacionId);
+        }
     }
 }

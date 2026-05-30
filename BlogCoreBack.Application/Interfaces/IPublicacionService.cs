@@ -9,5 +9,7 @@ namespace BlogCoreBack.Application.Interfaces
         Task<int> CreateAsync(PublicacionCreateDto dto);
         Task<bool> UpdateAsync(PublicacionEditDto dto);
         Task<bool> DeleteAsync(int id);
+        Task RegistrarVistaAsync(int publicacionId, int? usuarioId = null);
+        Task<int> ObtenerTotalVistasAsync(int publicacionId);
     }
 }
