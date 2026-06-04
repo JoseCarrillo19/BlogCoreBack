@@ -1,5 +1,5 @@
-﻿using BlogCoreBack.Application.DTOs.Creacion.Cursos;
-using BlogCoreBack.Application.Interfaces;
+﻿using BlogCoreBack.Api.Authorization;
+using BlogCoreBack.Application.DTOs.Creacion.Cursos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,10 +16,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             _cursoUsuarioService = cursoUsuarioService;
         }
 
-        /// <summary>
-        /// Inscribe al usuario en un curso.
-        /// </summary>
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpPost("inscribirse")]
         public async Task<IActionResult> Inscribirse([FromBody] CursoInscripcionDto dto)
         {
@@ -27,6 +24,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(new { message = "Inscripción exitosa" });
         }
 
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("disponibles")]
         public async Task<IActionResult> ObtenerCursosDisponibles([FromQuery] int usuarioId)
         {
@@ -34,11 +32,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(cursos);
         }
 
-
-        /// <summary>
-        /// Obtiene los cursos del usuario (en progreso o finalizados).
-        /// </summary>
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("mis-cursos")]
         public async Task<IActionResult> MisCursos([FromQuery] int usuarioId, [FromQuery] bool soloCompletados = false)
         {
@@ -46,10 +40,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(cursos);
         }
 
-        /// <summary>
-        /// Marca una lección como vista y actualiza el progreso.
-        /// </summary>
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpPost("marcar-leccion")]
         public async Task<IActionResult> MarcarLeccion([FromBody] CursoProgresoLeccionDto dto)
         {
@@ -57,10 +48,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(new { message = "Lección marcada como vista" });
         }
 
-        /// <summary>
-        /// Finaliza un curso con calificación opcional.
-        /// </summary>
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpPost("finalizar")]
         public async Task<IActionResult> FinalizarCurso([FromBody] CursoFinalizacionDto dto)
         {
@@ -68,10 +56,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(new { message = "Curso finalizado correctamente" });
         }
 
-        /// <summary>
-        /// Obtiene el porcentaje actual de progreso en un curso.
-        /// </summary>
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("progreso")]
         public async Task<IActionResult> ObtenerProgreso([FromQuery] int cursoId, [FromQuery] int usuarioId)
         {
@@ -79,13 +64,12 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(new { cursoId, usuarioId, porcentaje });
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("detalle")]
         public async Task<IActionResult> ObtenerCursoDetalle([FromQuery] int cursoId, [FromQuery] int usuarioId)
         {
             var curso = await _cursoUsuarioService.ObtenerCursoParaUsuarioAsync(cursoId, usuarioId);
             return Ok(curso);
         }
-
     }
 }

@@ -1,5 +1,5 @@
-﻿using BlogCoreBack.Application.DTOs.Parametrizacion.Slider;
-using BlogCoreBack.Application.Interfaces;
+﻿using BlogCoreBack.Api.Authorization;
+using BlogCoreBack.Application.DTOs.Parametrizacion.Slider;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,7 +26,7 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
             return Ok(slider);
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<int>> Create([FromForm] SliderCreateDto dto)
@@ -35,7 +35,7 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
             return CreatedAtAction(nameof(GetById), new { id }, id);
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult> Update(int id, [FromForm] SliderEditDto dto)
@@ -45,7 +45,7 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
             return updated ? NoContent() : NotFound();
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
@@ -53,7 +53,7 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
             return deleted ? NoContent() : NotFound();
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPatch("estado/{id}")]
         public async Task<ActionResult> ToggleEstado(int id, [FromBody] SliderToggleEstadoDto dto)
         {
@@ -61,7 +61,5 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
             var result = await _sliderService.ToggleEstadoAsync(dto);
             return result ? NoContent() : NotFound();
         }
-
-
     }
 }

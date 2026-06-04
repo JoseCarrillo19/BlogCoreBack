@@ -1,0 +1,36 @@
+﻿using BlogCoreBack.Domain.Repositories;
+using BlogCoreBack.Infrastructure.Persistence;
+using BlogCoreBack.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace BlogCoreBack.Infrastructure.Extensions;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+
+        services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+        services.AddScoped<IAuthRepository, AuthRepository>();
+        services.AddScoped<IUsuarioControlRepository, UsuarioControlRepository>();
+
+        services.AddScoped<IAnuncioRepository, AnuncioRepository>();
+        services.AddScoped<IEventoRepository, EventoRepository>();
+        services.AddScoped<IPublicacionRepository, PublicacionRepository>();
+        services.AddScoped<ISliderRepository, SliderRepository>();
+        services.AddScoped<IVersiculoRepository, VersiculoRepository>();
+        services.AddScoped<ICategoriaRepository, CategoriaRepository>();
+
+        services.AddScoped<ICursoRepository, CursoRepository>();
+        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+        services.AddScoped<ICursoProgresoRepository, CursoProgresoRepository>();
+        services.AddScoped<IReaccionRepository, ReaccionRepository>();
+        services.AddScoped<IComentarioRepository, ComentarioRepository>();
+
+        return services;
+    }
+}

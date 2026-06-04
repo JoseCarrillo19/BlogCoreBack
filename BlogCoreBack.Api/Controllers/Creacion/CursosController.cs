@@ -1,5 +1,5 @@
-﻿using BlogCoreBack.Application.DTOs.Creacion.Cursos;
-using BlogCoreBack.Application.Interfaces;
+﻿using BlogCoreBack.Api.Authorization;
+using BlogCoreBack.Application.DTOs.Creacion.Cursos;
 using BlogCoreBack.Domain.Entities.Curso;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +20,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         /// <summary>
         /// Crea un nuevo curso completo con módulos, lecciones y preguntas.
         /// </summary>
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> CrearCurso([FromForm] CursoCreateDto dto)
@@ -32,6 +32,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         /// <summary>
         /// Edita un curso existente.
         /// </summary>
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> EditarCurso(int id, [FromForm] CursoEditDto dto)

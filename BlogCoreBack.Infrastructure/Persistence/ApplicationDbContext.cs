@@ -1,0 +1,62 @@
+﻿using BlogCoreBack.Domain.Entities;
+using BlogCoreBack.Domain.Entities.Curso;
+using Microsoft.EntityFrameworkCore;
+
+namespace BlogCoreBack.Infrastructure.Persistence
+{
+    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
+    {
+        public DbSet<Usuario> Usuarios { get; set; }
+        public DbSet<Rol> Roles { get; set; }
+        public DbSet<RefreshToken> RefreshTokens { get; set; }
+        public DbSet<Publicacion> Publicaciones { get; set; }
+        public DbSet<Evento> Eventos { get; set; }
+        public DbSet<Anuncio> Anuncios { get; set; }
+        public DbSet<Slider> Sliders { get; set; }
+        public DbSet<Versiculo> Versiculos { get; set; }
+        public DbSet<Categoria> Categorias { get; set; }
+
+        public DbSet<Curso> Cursos { get; set; }
+        public DbSet<Modulo> Modulos { get; set; }
+        public DbSet<Leccion> Lecciones { get; set; }
+        public DbSet<Pregunta> Preguntas { get; set; }
+        public DbSet<OpcionPregunta> OpcionesPregunta { get; set; }
+        public DbSet<CursoProgresoUsuario> CursoProgresoUsuarios { get; set; }
+        public DbSet<Reaccion> Reacciones { get; set; }
+        public DbSet<Comentario> Comentarios { get; set; }
+        public DbSet<VistaPublicacion> VistaPublicaciones { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Curso>()
+                .HasOne(c => c.Autor)
+                .WithMany()
+                .HasForeignKey(c => c.AutorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<CursoProgresoUsuario>()
+                .HasOne(p => p.Usuario)
+                .WithMany()
+                .HasForeignKey(p => p.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<CursoProgresoUsuario>()
+                .HasOne(p => p.Curso)
+                .WithMany(c => c.CursoProgresoUsuarios)
+                .HasForeignKey(p => p.CursoId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Comentario>()
+               .HasOne(c => c.Publicacion)
+               .WithMany()
+               .HasForeignKey(c => c.PublicacionId);
+
+            modelBuilder.Entity<Comentario>()
+                .HasOne(c => c.Usuario)
+                .WithMany()
+                .HasForeignKey(c => c.UsuarioId);
+        }
+    }
+}

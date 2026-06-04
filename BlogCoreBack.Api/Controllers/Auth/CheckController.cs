@@ -1,8 +1,7 @@
-﻿using BlogCoreBack.Application.DTOs.Auth;
+﻿using BlogCoreBack.Api.Extensions;
 using BlogCoreBack.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace BlogCoreBack.Api.Controllers.Auth
 {
@@ -12,15 +11,11 @@ namespace BlogCoreBack.Api.Controllers.Auth
     {
         private readonly ITokenService _authService = authService;
 
-       // [Authorize]
+        [Authorize]
         [HttpPost("check-session")]
-        public async Task<IActionResult> CheckSession([FromBody] CheckSessionRequest request)
+        public async Task<IActionResult> CheckSession()
         {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-            if (userIdClaim is null)
-                return Unauthorized(new { valid = false, message = "No se pudo extraer el ID del token" });
-
-            var userId = int.Parse(userIdClaim.Value);
+            var userId = User.GetUserId();
             var ok = await _authService.CheckSessionAsync(userId);
 
             if (!ok)

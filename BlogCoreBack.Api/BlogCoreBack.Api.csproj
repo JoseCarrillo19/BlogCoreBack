@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BlogCoreBack.Application\BlogCoreBack.Application.csproj" />
+    <ProjectReference Include="..\BlogCoreBack.Domain\BlogCoreBack.Domain.csproj" />
     <ProjectReference Include="..\BlogCoreBack.Infrastructure\BlogCoreBack.Infrastructure.csproj" />
   </ItemGroup>
 

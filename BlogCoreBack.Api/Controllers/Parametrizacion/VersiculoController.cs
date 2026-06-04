@@ -1,5 +1,5 @@
-﻿using BlogCoreBack.Application.DTOs.Parametrizacion.Versiculo;
-using BlogCoreBack.Application.Interfaces;
+﻿using BlogCoreBack.Api.Authorization;
+using BlogCoreBack.Application.DTOs.Parametrizacion.Versiculo;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,9 +11,6 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
     {
         private readonly IVersiculoService _service = service;
 
-        /// <summary>
-        /// Obtener todos los versículos registrados
-        /// </summary>
         [HttpGet]
         public async Task<IActionResult> ObtenerTodos()
         {
@@ -21,10 +18,7 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
             return Ok(resultado);
         }
 
-        /// <summary>
-        /// Registrar un nuevo versículo
-        /// </summary>
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] CrearVersiculoDto dto)
         {
@@ -33,10 +27,7 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
             return Ok(new { mensaje = "Versículo creado correctamente" });
         }
 
-        /// <summary>
-        /// Editar un versículo existente
-        /// </summary>
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPut]
         public async Task<IActionResult> Editar([FromBody] EditarVersiculoDto dto)
         {
@@ -45,10 +36,7 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
             return Ok(new { mensaje = "Versículo actualizado correctamente" });
         }
 
-        /// <summary>
-        /// Eliminar un versículo por ID
-        /// </summary>
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Eliminar(int id)
         {
@@ -56,10 +44,7 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
             return Ok(new { mensaje = "Versículo eliminado correctamente" });
         }
 
-        /// <summary>
-        /// Activar o desactivar un versículo
-        /// </summary>
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPatch("{id}/estado")]
         public async Task<IActionResult> CambiarEstado(int id, [FromQuery] bool activo)
         {

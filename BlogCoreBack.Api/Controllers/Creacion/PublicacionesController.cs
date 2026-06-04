@@ -1,4 +1,5 @@
-﻿using BlogCoreBack.Application.DTOs.Creacion;
+﻿using BlogCoreBack.Api.Authorization;
+using BlogCoreBack.Application.DTOs.Creacion;
 using BlogCoreBack.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +17,6 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             _publicacionService = publicacionService;
         }
 
-        // GET: api/publicaciones
         [HttpGet]
         public async Task<ActionResult<IEnumerable<PublicacionResponseDto>>> GetAll()
         {
@@ -24,7 +24,6 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(publicaciones);
         }
 
-        // GET: api/publicaciones/5
         [HttpGet("{id}")]
         public async Task<ActionResult<PublicacionResponseDto>> GetById(int id)
         {
@@ -35,8 +34,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(publicacion);
         }
 
-        // POST: api/publicaciones
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<int>> Create([FromForm] PublicacionCreateDto dto)
@@ -45,8 +43,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return CreatedAtAction(nameof(GetById), new { id }, id);
         }
 
-        // PUT: api/publicaciones/5
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult> Update(int id, [FromForm] PublicacionEditDto dto)
@@ -61,8 +58,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return NoContent();
         }
 
-        // DELETE: api/publicaciones/5
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
@@ -83,7 +79,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return File(publicacion.DocumentoPdf, "application/pdf", $"publicacion_{id}.pdf");
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpPost("registrar/{publicacionId}")]
         public async Task<IActionResult> RegistrarVista(int publicacionId, [FromQuery] int? usuarioId = null)
         {
@@ -91,13 +87,12 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(new { mensaje = "Vista registrada correctamente" });
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("total/{publicacionId}")]
         public async Task<IActionResult> ObtenerTotalVistas(int publicacionId)
         {
             var total = await _publicacionService.ObtenerTotalVistasAsync(publicacionId);
             return Ok(new { publicacionId, totalVistas = total });
         }
-
     }
 }

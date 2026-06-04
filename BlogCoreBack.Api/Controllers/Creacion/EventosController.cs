@@ -1,5 +1,5 @@
-﻿using BlogCoreBack.Application.DTOs.Creacion;
-using BlogCoreBack.Application.Interfaces;
+﻿using BlogCoreBack.Api.Authorization;
+using BlogCoreBack.Application.DTOs.Creacion;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,9 +18,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(eventos);
         }
 
-        [Authorize]
         [HttpGet("{id}")]
-        [Consumes("multipart/form-data")]
         public async Task<ActionResult<EventoResponseDto>> GetById(int id)
         {
             var evento = await _eventoService.GetByIdAsync(id);
@@ -29,7 +27,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(evento);
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult<int>> Create([FromForm] EventoCreateDto dto)
@@ -38,7 +36,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return CreatedAtAction(nameof(GetById), new { id }, id);
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
         public async Task<ActionResult> Update(int id, [FromForm] EventoEditDto dto)
@@ -49,7 +47,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return updated ? NoContent() : NotFound();
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
@@ -57,13 +55,11 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return deleted ? NoContent() : NotFound();
         }
 
-        [Authorize]
         [HttpGet("por-fecha")]
         public async Task<ActionResult<IEnumerable<EventoResponseDto>>> GetByFecha([FromQuery] DateTime fecha)
         {
             var eventos = await _eventoService.GetByFechaAsync(fecha);
             return Ok(eventos);
         }
-
     }
 }

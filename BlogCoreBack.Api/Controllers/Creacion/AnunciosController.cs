@@ -1,5 +1,5 @@
-﻿using BlogCoreBack.Application.DTOs.Creacion;
-using BlogCoreBack.Application.Interfaces;
+﻿using BlogCoreBack.Api.Authorization;
+using BlogCoreBack.Application.DTOs.Creacion;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,7 +16,6 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             _anuncioService = anuncioService;
         }
 
-        [Authorize]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<AnuncioResponseDto>>> GetAll()
         {
@@ -24,7 +23,6 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(anuncios);
         }
 
-        [Authorize]
         [HttpGet("{id}")]
         public async Task<ActionResult<AnuncioResponseDto>> GetById(int id)
         {
@@ -34,7 +32,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(anuncio);
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPost]
         public async Task<ActionResult<int>> Create([FromBody] AnuncioCreateDto dto)
         {
@@ -42,7 +40,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return CreatedAtAction(nameof(GetById), new { id }, id);
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(int id, [FromBody] AnuncioEditDto dto)
         {
@@ -52,7 +50,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return updated ? NoContent() : NotFound();
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {

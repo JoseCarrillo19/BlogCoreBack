@@ -1,5 +1,5 @@
-﻿using BlogCoreBack.Application.DTOs.Creacion.Comentarios;
-using BlogCoreBack.Application.Interfaces;
+﻿using BlogCoreBack.Api.Authorization;
+using BlogCoreBack.Application.DTOs.Creacion.Comentarios;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -19,7 +19,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(comentarios);
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] CrearComentarioDto dto)
         {
@@ -27,7 +27,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(nuevo);
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpPut("{id}")]
         public async Task<IActionResult> Editar(int id, [FromBody] EditarComentarioDto dto)
         {
@@ -40,7 +40,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(new { message = "Comentario actualizado" });
         }
 
-        [Authorize]
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Eliminar(int id)
         {
