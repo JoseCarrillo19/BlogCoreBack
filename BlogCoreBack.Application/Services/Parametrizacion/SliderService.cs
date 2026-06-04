@@ -73,23 +73,27 @@ public class SliderService(ISliderRepository repo) : ISliderService
 
 	public async Task<bool> UpdateAsync(SliderEditDto dto)
 	{
-		byte[] imagenBytes = null;
-		if (dto.Imagen != null)
+		Slider? existing = await repo.GetByIdAsync(dto.Id);
+		if (existing is null)
+			return false;
+
+		byte[]? imagenBytes = existing.Imagen;
+		if (dto.Imagen is not null)
 		{
 			using MemoryStream ms = new MemoryStream();
 			await dto.Imagen.CopyToAsync(ms);
 			imagenBytes = ms.ToArray();
 		}
-		Slider s = await repo.GetByIdAsync(dto.Id);
+
 		Slider slider = new Slider
 		{
 			Id = dto.Id,
 			Nombre = dto.Nombre,
 			Descripcion = dto.Descripcion,
 			Imagen = imagenBytes,
-			Estado = dto.Estado,
-			CreadoPor = s.CreadoPor,
-			Fecha = dto.Fecha,
+			Estado = existing.Estado,
+			CreadoPor = existing.CreadoPor,
+			Fecha = DateTime.UtcNow,
 			ModificadoPor = dto.ModificadoPor
 		};
 		return await repo.UpdateAsync(slider);

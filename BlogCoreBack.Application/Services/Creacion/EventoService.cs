@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using BlogCoreBack.Application.Common.Helpers;
 using BlogCoreBack.Application.DTOs.Creacion;
-
 using BlogCoreBack.Domain.Entities;
 using BlogCoreBack.Domain.Repositories;
 
@@ -22,7 +22,9 @@ public class EventoService(IEventoRepository repo) : IEventoService
 			Id = e.Id,
 			Titulo = e.Titulo,
 			Descripcion = e.Descripcion,
-			Imagen = ((e.Imagen != null) ? ("data:image/png;base64," + Convert.ToBase64String(e.Imagen)) : null),
+			Imagen = e.Imagen is { Length: > 0 }
+				? $"data:image/png;base64,{Convert.ToBase64String(e.Imagen)}"
+				: null,
 			CreadoPor = e.CreadoPor,
 			ModificadoPor = e.ModificadoPor,
 			FechaCreacion = e.FechaCreacion,
@@ -38,7 +40,9 @@ public class EventoService(IEventoRepository repo) : IEventoService
 			Id = e.Id,
 			Titulo = e.Titulo,
 			Descripcion = e.Descripcion,
-			Imagen = ((e.Imagen != null) ? ("data:image/png;base64," + Convert.ToBase64String(e.Imagen)) : null),
+			Imagen = e.Imagen is { Length: > 0 }
+				? $"data:image/png;base64,{Convert.ToBase64String(e.Imagen)}"
+				: null,
 			CreadoPor = e.CreadoPor,
 			ModificadoPor = e.ModificadoPor,
 			FechaCreacion = e.FechaCreacion,
@@ -59,7 +63,9 @@ public class EventoService(IEventoRepository repo) : IEventoService
 			Id = e.Id,
 			Titulo = e.Titulo,
 			Descripcion = e.Descripcion,
-			Imagen = ((e.Imagen != null) ? ("data:image/png;base64," + Convert.ToBase64String(e.Imagen)) : null),
+			Imagen = e.Imagen is { Length: > 0 }
+				? $"data:image/png;base64,{Convert.ToBase64String(e.Imagen)}"
+				: null,
 			CreadoPor = e.CreadoPor,
 			ModificadoPor = e.ModificadoPor,
 			FechaCreacion = e.FechaCreacion,
@@ -70,13 +76,7 @@ public class EventoService(IEventoRepository repo) : IEventoService
 
 	public async Task<int> CreateAsync(EventoCreateDto dto)
 	{
-		byte[] imagenBytes = null;
-		if (dto.Imagen != null)
-		{
-			using MemoryStream ms = new MemoryStream();
-			await dto.Imagen.CopyToAsync(ms);
-			imagenBytes = ms.ToArray();
-		}
+		var imagenBytes = await FileConversionHelper.ToByteArrayAsync(dto.Imagen);
 		Evento entity = new Evento
 		{
 			Titulo = dto.Titulo,
@@ -91,14 +91,14 @@ public class EventoService(IEventoRepository repo) : IEventoService
 
 	public async Task<bool> UpdateAsync(EventoEditDto dto)
 	{
-		byte[] imagenBytes = null;
-		if (dto.Imagen != null)
-		{
-			using MemoryStream ms = new MemoryStream();
-			await dto.Imagen.CopyToAsync(ms);
-			imagenBytes = ms.ToArray();
-		}
-		Evento e = await repo.GetByIdAsync(dto.Id);
+		Evento existing = await repo.GetByIdAsync(dto.Id);
+		if (existing == null)
+			return false;
+
+		var imagenBytes = dto.Imagen != null
+			? await FileConversionHelper.ToByteArrayAsync(dto.Imagen)
+			: existing.Imagen;
+
 		Evento entity = new Evento
 		{
 			Id = dto.Id,
@@ -106,7 +106,8 @@ public class EventoService(IEventoRepository repo) : IEventoService
 			Descripcion = dto.Descripcion,
 			Imagen = imagenBytes,
 			ModificadoPor = dto.ModificadoPor,
-			CreadoPor = e.CreadoPor,
+			CreadoPor = existing.CreadoPor,
+			FechaCreacion = existing.FechaCreacion,
 			FechaEvento = dto.FechaEvento,
 			FechaModificacion = DateTime.UtcNow
 		};

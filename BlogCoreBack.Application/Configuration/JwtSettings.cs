@@ -1,4 +1,4 @@
-namespace BlogCoreBack.Api.Configuration;
+namespace BlogCoreBack.Application.Configuration;
 
 public class JwtSettings
 {
@@ -7,4 +7,6 @@ public class JwtSettings
     public string Key { get; set; } = string.Empty;
     public string Issuer { get; set; } = string.Empty;
     public string Audience { get; set; } = string.Empty;
+    public int AccessTokenMinutes { get; set; } = 50;
+    public int RefreshTokenMinutes { get; set; } = 60;
 }

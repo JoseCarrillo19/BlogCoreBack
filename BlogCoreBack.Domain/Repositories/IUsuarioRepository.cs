@@ -7,5 +7,6 @@ namespace BlogCoreBack.Domain.Repositories
         Task<bool> EmailExisteAsync(string email);
         Task RegistrarUsuarioAsync(Usuario usuario);
         Task<Usuario?> ObtenerPorEmailAsync(string email);
+        Task<int> ObtenerRolIdPorNombreAsync(string nombreRol);
     }
 }

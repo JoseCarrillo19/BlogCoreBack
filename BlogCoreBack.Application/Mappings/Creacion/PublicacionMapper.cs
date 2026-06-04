@@ -14,10 +14,11 @@ public static class PublicacionMapper
         DescripcionLarga = entity.DescripcionLarga,
         VideoYoutubeUrl = entity.VideoYoutubeUrl,
         Categoria = entity.Categoria?.Nombre ?? "Sin categoría",
-        Imagen = entity.Imagen != null
+        CategoriaId = entity.CategoriaId,
+        Imagen = entity.Imagen is { Length: > 0 }
             ? $"data:image/png;base64,{Convert.ToBase64String(entity.Imagen)}"
             : null,
-        DocumentoPdf = entity.DocumentoPdf,
+        TieneDocumentoPdf = entity.DocumentoPdf is { Length: > 0 },
         CreadoPor = entity.CreadoPor,
         ModificadoPor = entity.ModificadoPor,
         FechaCreacion = entity.FechaCreacion,

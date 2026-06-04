@@ -6,22 +6,21 @@ using System.Threading.Tasks;
 using BlogCoreBack.Application.DTOs.Creacion.Cursos;
 using BlogCoreBack.Application.DTOs.Creacion.Cursos.Get;
 
+using BlogCoreBack.Application.Abstractions.Security;
+using BlogCoreBack.Application.Common.Exceptions;
+using BlogCoreBack.Application.Common.Helpers;
 using BlogCoreBack.Domain.Entities.Curso;
 using BlogCoreBack.Domain.Repositories;
-using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 
 using BlogCoreBack.Application.Interfaces.Creacion;
 namespace BlogCoreBack.Application.Services.Creacion;
 
-public class CursoService : ICursoService
+public class CursoService(
+	ICursoRepository cursoRepository,
+	ICurrentUserService currentUser) : ICursoService
 {
-	private readonly ICursoRepository _cursoRepository;
-
-	public CursoService(ICursoRepository cursoRepository)
-	{
-		_cursoRepository = cursoRepository;
-	}
+	private readonly ICursoRepository _cursoRepository = cursoRepository;
 
 	public async Task<int> CrearCursoAsync(CursoCreateDto dto)
 	{
@@ -32,12 +31,12 @@ public class CursoService : ICursoService
 			DescripcionCorta = dto.DescripcionCorta,
 			DescripcionLarga = dto.DescripcionLarga,
 			VideoIntroUrl = dto.VideoIntroUrl,
-			AutorId = dto.AutorId
+			AutorId = currentUser.GetRequiredUserId()
 		};
 		Curso curso2 = curso;
-		curso2.DocumentoPdf = await ConvertFileToBytes(dto.DocumentoPdf);
+		curso2.DocumentoPdf = await FileConversionHelper.ToByteArrayAsync(dto.DocumentoPdf);
 		Curso curso3 = curso;
-		curso3.ImagenDestacada = await ConvertFileToBytes(dto.ImagenDestacada);
+		curso3.ImagenDestacada = await FileConversionHelper.ToByteArrayAsync(dto.ImagenDestacada);
 		Curso curso4 = curso;
 		curso4.Modulos = (await Task.WhenAll(modulos.Select(async delegate(ModuloCreateDto m)
 		{
@@ -57,7 +56,7 @@ public class CursoService : ICursoService
 					VideoUrl = l.VideoUrl
 				};
 				Leccion leccion2 = leccion;
-				leccion2.DocumentoAdjunto = await ConvertFileToBytes(l.DocumentoAdjunto);
+				leccion2.DocumentoAdjunto = await FileConversionHelper.ToByteArrayAsync(l.DocumentoAdjunto);
 				leccion.Orden = l.Orden;
 				leccion.Preguntas = l.Preguntas.Select((PreguntaCreateDto p) => new Pregunta
 				{
@@ -92,9 +91,9 @@ public class CursoService : ICursoService
 		curso.DescripcionLarga = dto.DescripcionLarga;
 		curso.VideoIntroUrl = dto.VideoIntroUrl;
 		Curso curso2 = curso;
-		curso2.DocumentoPdf = (await ConvertFileToBytes(dto.DocumentoPdf)) ?? curso.DocumentoPdf;
+		curso2.DocumentoPdf = (await FileConversionHelper.ToByteArrayAsync(dto.DocumentoPdf)) ?? curso.DocumentoPdf;
 		Curso curso3 = curso;
-		curso3.ImagenDestacada = (await ConvertFileToBytes(dto.ImagenDestacada)) ?? curso.ImagenDestacada;
+		curso3.ImagenDestacada = (await FileConversionHelper.ToByteArrayAsync(dto.ImagenDestacada)) ?? curso.ImagenDestacada;
 		List<ModuloCreateDto> nuevosModulos = JsonConvert.DeserializeObject<List<ModuloCreateDto>>(dto.Modulos);
 		_cursoRepository.RemoveModulosDelCurso(curso);
 		Curso curso4 = curso;
@@ -116,7 +115,7 @@ public class CursoService : ICursoService
 					VideoUrl = l.VideoUrl
 				};
 				Leccion leccion2 = leccion;
-				leccion2.DocumentoAdjunto = await ConvertFileToBytes(l.DocumentoAdjunto);
+				leccion2.DocumentoAdjunto = await FileConversionHelper.ToByteArrayAsync(l.DocumentoAdjunto);
 				leccion.Orden = l.Orden;
 				leccion.Preguntas = l.Preguntas.Select((PreguntaCreateDto p) => new Pregunta
 				{
@@ -138,10 +137,8 @@ public class CursoService : ICursoService
 		await _cursoRepository.SaveChangesAsync();
 	}
 
-	public async Task<Curso?> ObtenerCursoCompletoAsync(int id)
-	{
-		return await _cursoRepository.GetCursoCompletoByIdAsync(id);
-	}
+	public Task<CursoFormDto?> ObtenerCursoCompletoAsync(int id) =>
+		ObtenerCursoParaEdicionAsync(id);
 
 	public async Task<CursoFormDto?> ObtenerCursoParaEdicionAsync(int id)
 	{
@@ -189,16 +186,5 @@ public class CursoService : ICursoService
 						}).ToList()
 				}).ToList()
 		};
-	}
-
-	private async Task<byte[]?> ConvertFileToBytes(IFormFile? file)
-	{
-		if (file == null)
-		{
-			return null;
-		}
-		using MemoryStream ms = new MemoryStream();
-		await file.CopyToAsync(ms);
-		return ms.ToArray();
 	}
 }

@@ -9,10 +9,9 @@
         public string DescripcionLarga { get; set; } = default!;
         public string? VideoYoutubeUrl { get; set; }
         public string Categoria { get; set; } = default!;
-
+        public int CategoriaId { get; set; }
         public string? Imagen { get; set; }
-        public byte[]? DocumentoPdf { get; set; }
-
+        public bool TieneDocumentoPdf { get; set; }
         public string CreadoPor { get; set; } = default!;
         public string? ModificadoPor { get; set; }
         public DateTime FechaCreacion { get; set; }

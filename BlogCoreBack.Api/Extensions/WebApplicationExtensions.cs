@@ -16,9 +16,11 @@ public static class WebApplicationExtensions
 
         app.UseHttpsRedirection();
         app.UseCors("AllowFrontend");
+        app.UseRateLimiter();
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapControllers();
+        app.MapHealthChecks("/health");
 
         return app;
     }

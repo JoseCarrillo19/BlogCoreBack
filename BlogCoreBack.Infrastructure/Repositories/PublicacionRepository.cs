@@ -61,5 +61,14 @@ namespace BlogCoreBack.Infrastructure.Repositories
             return await _context.VistaPublicaciones
                 .CountAsync(v => v.PublicacionId == publicacionId);
         }
+
+        public async Task<byte[]?> GetDocumentoPdfAsync(int id)
+        {
+            return await _context.Publicaciones
+                .AsNoTracking()
+                .Where(p => p.Id == id)
+                .Select(p => p.DocumentoPdf)
+                .FirstOrDefaultAsync();
+        }
     }
 }

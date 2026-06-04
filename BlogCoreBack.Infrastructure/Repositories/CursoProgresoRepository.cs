@@ -73,9 +73,10 @@ namespace BlogCoreBack.Infrastructure.Repositories
             if (!estaInscrito) return null;
 
             return await _context.Cursos
-                .Include(c => c.Modulos.OrderBy(m => m.Orden))
-                    .ThenInclude(m => m.Lecciones.OrderBy(l => l.Orden))
-                        .ThenInclude(l => l.Preguntas.OrderBy(p => p.Orden))
+                .AsSplitQuery()
+                .Include(c => c.Modulos)
+                    .ThenInclude(m => m.Lecciones)
+                        .ThenInclude(l => l.Preguntas)
                             .ThenInclude(p => p.Opciones)
                 .FirstOrDefaultAsync(c => c.Id == cursoId);
         }

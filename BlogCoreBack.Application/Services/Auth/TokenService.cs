@@ -1,124 +1,116 @@
-using System;
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
 using System.Security.Claims;
 using System.Text;
-using System.Threading.Tasks;
+using BlogCoreBack.Application.Common.Exceptions;
+using BlogCoreBack.Application.Configuration;
 using BlogCoreBack.Application.DTOs.Auth;
-
+using BlogCoreBack.Application.Interfaces.Auth;
 using BlogCoreBack.Domain.Entities;
 using BlogCoreBack.Domain.Repositories;
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
-using BlogCoreBack.Application.Interfaces.Auth;
 namespace BlogCoreBack.Application.Services.Auth;
 
-public class TokenService : ITokenService
+public class TokenService(
+    IOptions<JwtSettings> jwtOptions,
+    IAuthRepository usuarioRepo) : ITokenService
 {
-	private readonly IConfiguration _config;
+    private readonly JwtSettings _jwt = jwtOptions.Value;
 
-	private readonly IAuthRepository _usuarioRepo;
+    public async Task<TokenResponse> GenerarTokensAsync(Usuario usuario)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        var rol = NormalizeRole(usuario.Rol?.Nombre);
 
-	private static readonly TimeZoneInfo ColombiaZone = TimeZoneInfo.FindSystemTimeZoneById("SA Pacific Standard Time");
+        var claims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
+            new Claim(ClaimTypes.Role, rol),
+            new Claim(ClaimTypes.Email, usuario.Email)
+        };
 
-	public TokenService(IConfiguration config, IAuthRepository usuarioRepo)
-	{
-		_config = config;
-		_usuarioRepo = usuarioRepo;
-	}
+        var expiraAccessToken = DateTime.UtcNow.AddMinutes(_jwt.AccessTokenMinutes);
+        var expiraRefreshToken = DateTime.UtcNow.AddMinutes(_jwt.RefreshTokenMinutes);
 
-	public async Task<TokenResponse> GenerarTokensAsync(Usuario usuario)
-	{
-		SymmetricSecurityKey key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
-		SigningCredentials creds = new SigningCredentials(key, "HS256");
-		string rol = NormalizeRole(usuario.Rol?.Nombre);
-		Claim[] claims = new Claim[3]
-		{
-			new Claim("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier", usuario.Id.ToString()),
-			new Claim("http://schemas.microsoft.com/ws/2008/06/identity/claims/role", rol),
-			new Claim("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress", usuario.Email)
-		};
-		DateTime expiraAccessToken = DateTime.UtcNow.AddMinutes(50.0);
-		DateTime expiraRefreshToken = DateTime.UtcNow.AddMinutes(60.0);
-		string? issuer = _config["Jwt:Issuer"];
-		string? audience = _config["Jwt:Audience"];
-		DateTime? expires = expiraAccessToken;
-		JwtSecurityToken token = new JwtSecurityToken(issuer, audience, claims, null, expires, creds);
-		string accessToken = new JwtSecurityTokenHandler().WriteToken(token);
-		string refreshToken = Guid.NewGuid().ToString();
-		await _usuarioRepo.SaveRefreshTokenAsync(usuario.Id, refreshToken, expiraRefreshToken);
-		return new TokenResponse
-		{
-			Id = usuario.Id,
-			AccessToken = accessToken,
-			RefreshToken = refreshToken,
-			FirstName = usuario.FirstName,
-			LastName = usuario.LastName,
-			Email = usuario.Email,
-			PhoneNumber = usuario.PhoneNumber,
-			Rol = NormalizeRole(usuario.Rol?.Nombre)
-		};
-	}
+        var token = new JwtSecurityToken(
+            _jwt.Issuer,
+            _jwt.Audience,
+            claims,
+            expires: expiraAccessToken,
+            signingCredentials: creds);
 
-	public async Task<TokenResponse> RefrescarTokenAsync(string refreshToken)
-	{
-		DateTime colombiaNow = TimeZoneInfo.ConvertTimeFromUtc(destinationTimeZone: TimeZoneInfo.FindSystemTimeZoneById("America/Bogota"), dateTime: DateTime.UtcNow);
-		RefreshToken tokenValido = await _usuarioRepo.GetRefreshTokenAsync(refreshToken);
-		if (tokenValido == null || tokenValido.Expiration < colombiaNow)
-		{
-			throw new Exception("Refresh token inválido o expirado");
-		}
-		return await GenerarTokensAsync(await _usuarioRepo.GetByIdAsync(tokenValido.UsuarioId));
-	}
+        var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
+        var refreshToken = Guid.NewGuid().ToString();
 
-	public bool ValidarAccessToken(string token)
-	{
-		try
-		{
-			JwtSecurityTokenHandler jwtSecurityTokenHandler = new JwtSecurityTokenHandler();
-			byte[] bytes = Encoding.UTF8.GetBytes(_config["Jwt:Key"]);
-			jwtSecurityTokenHandler.ValidateToken(token, new TokenValidationParameters
-			{
-				ValidateIssuerSigningKey = true,
-				IssuerSigningKey = new SymmetricSecurityKey(bytes),
-				ValidateIssuer = true,
-				ValidateAudience = true,
-				ValidIssuer = _config["Jwt:Issuer"],
-				ValidAudience = _config["Jwt:Audience"],
-				ClockSkew = TimeSpan.Zero
-			}, out var _);
-			return true;
-		}
-		catch
-		{
-			return false;
-		}
-	}
+        await usuarioRepo.SaveRefreshTokenAsync(usuario.Id, refreshToken, expiraRefreshToken);
 
-	public async Task<bool> CheckSessionAsync(int userId)
-	{
-		IEnumerable<RefreshToken> refreshTokens = await _usuarioRepo.ObtenerTokensActivosPorUsuarioAsync(userId);
-		if (!refreshTokens.Any())
-		{
-			return false;
-		}
-		if (refreshTokens.Count() > 1)
-		{
-			RefreshToken ultimoToken = refreshTokens.OrderByDescending((RefreshToken t) => t.CreatedAt).First();
-			await _usuarioRepo.InvalidarTokensExceptoAsync(userId, ultimoToken.Token);
-		}
-		return true;
-	}
+        return new TokenResponse
+        {
+            Id = usuario.Id,
+            AccessToken = accessToken,
+            RefreshToken = refreshToken,
+            FirstName = usuario.FirstName,
+            LastName = usuario.LastName,
+            Email = usuario.Email,
+            PhoneNumber = usuario.PhoneNumber,
+            Rol = rol
+        };
+    }
 
-	public async Task LogoutAsync(string refreshToken)
-	{
-		await _usuarioRepo.InvalidateRefreshTokenAsync(refreshToken);
-	}
+    public async Task<TokenResponse> RefrescarTokenAsync(string refreshToken)
+    {
+        var tokenValido = await usuarioRepo.GetRefreshTokenAsync(refreshToken);
+        if (tokenValido is null || tokenValido.Expiration < DateTime.UtcNow)
+            throw new UnauthorizedException("Refresh token inválido o expirado.");
 
-	private static string NormalizeRole(string? nombre)
-	{
-		return string.IsNullOrWhiteSpace(nombre) ? "usuario" : nombre.Trim().ToLowerInvariant();
-	}
+        var usuario = await usuarioRepo.GetByIdAsync(tokenValido.UsuarioId);
+        return await GenerarTokensAsync(usuario);
+    }
+
+    public bool ValidarAccessToken(string token)
+    {
+        try
+        {
+            var handler = new JwtSecurityTokenHandler();
+            handler.ValidateToken(token, new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key)),
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidIssuer = _jwt.Issuer,
+                ValidAudience = _jwt.Audience,
+                ClockSkew = TimeSpan.Zero
+            }, out _);
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public async Task<bool> CheckSessionAsync(int userId)
+    {
+        var refreshTokens = await usuarioRepo.ObtenerTokensActivosPorUsuarioAsync(userId);
+        if (!refreshTokens.Any())
+            return false;
+
+        if (refreshTokens.Count() > 1)
+        {
+            var ultimoToken = refreshTokens.OrderByDescending(t => t.CreatedAt).First();
+            await usuarioRepo.InvalidarTokensExceptoAsync(userId, ultimoToken.Token);
+        }
+
+        return true;
+    }
+
+    public Task LogoutAsync(string refreshToken) =>
+        usuarioRepo.InvalidateRefreshTokenAsync(refreshToken);
+
+    private static string NormalizeRole(string? nombre) =>
+        string.IsNullOrWhiteSpace(nombre) ? "usuario" : nombre.Trim().ToLowerInvariant();
 }

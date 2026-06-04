@@ -6,17 +6,12 @@ namespace BlogCoreBack.Application.Interfaces.Creacion;
 
 public interface IPublicacionService
 {
-	Task<IEnumerable<PublicacionResponseDto>> GetAllAsync();
-
-	Task<PublicacionResponseDto?> GetByIdAsync(int id);
-
-	Task<int> CreateAsync(PublicacionCreateDto dto);
-
-	Task<bool> UpdateAsync(PublicacionEditDto dto);
-
-	Task<bool> DeleteAsync(int id);
-
-	Task RegistrarVistaAsync(int publicacionId, int? usuarioId = null);
-
-	Task<int> ObtenerTotalVistasAsync(int publicacionId);
+    Task<IEnumerable<PublicacionResponseDto>> GetAllAsync();
+    Task<PublicacionResponseDto?> GetByIdAsync(int id);
+    Task<int> CreateAsync(PublicacionCreateDto dto);
+    Task<bool> UpdateAsync(PublicacionEditDto dto);
+    Task<bool> DeleteAsync(int id);
+    Task RegistrarVistaAsync(int publicacionId, int usuarioId);
+    Task<int> ObtenerTotalVistasAsync(int publicacionId);
+    Task<byte[]?> GetDocumentoPdfAsync(int id);
 }

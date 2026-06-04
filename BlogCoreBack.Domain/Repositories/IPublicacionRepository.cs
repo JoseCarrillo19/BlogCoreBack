@@ -11,5 +11,6 @@ namespace BlogCoreBack.Domain.Repositories
         Task<bool> DeleteAsync(int id);
         Task RegistrarVistaAsync(VistaPublicacion vista);
         Task<int> ObtenerTotalVistasAsync(int publicacionId);
+        Task<byte[]?> GetDocumentoPdfAsync(int id);
     }
 }

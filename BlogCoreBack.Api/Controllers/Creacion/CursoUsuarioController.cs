@@ -1,4 +1,5 @@
 ﻿using BlogCoreBack.Api.Authorization;
+using BlogCoreBack.Application.Abstractions.Security;
 using BlogCoreBack.Application.DTOs.Creacion.Cursos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,36 +8,33 @@ namespace BlogCoreBack.Api.Controllers.Creacion
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class CursoUsuarioController : ControllerBase
+    public class CursoUsuarioController(
+        ICursoUsuarioService cursoUsuarioService,
+        ICurrentUserService currentUser) : ControllerBase
     {
-        private readonly ICursoUsuarioService _cursoUsuarioService;
-
-        public CursoUsuarioController(ICursoUsuarioService cursoUsuarioService)
-        {
-            _cursoUsuarioService = cursoUsuarioService;
-        }
-
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpPost("inscribirse")]
         public async Task<IActionResult> Inscribirse([FromBody] CursoInscripcionDto dto)
         {
-            await _cursoUsuarioService.InscribirseAsync(dto);
+            var usuarioId = currentUser.GetRequiredUserId();
+            await cursoUsuarioService.InscribirseAsync(dto.CursoId, usuarioId);
             return Ok(new { message = "Inscripción exitosa" });
         }
 
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("disponibles")]
-        public async Task<IActionResult> ObtenerCursosDisponibles([FromQuery] int usuarioId)
+        public async Task<IActionResult> ObtenerCursosDisponibles()
         {
-            var cursos = await _cursoUsuarioService.ObtenerCursosDisponiblesAsync(usuarioId);
+            var cursos = await cursoUsuarioService.ObtenerCursosDisponiblesAsync(currentUser.GetRequiredUserId());
             return Ok(cursos);
         }
 
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("mis-cursos")]
-        public async Task<IActionResult> MisCursos([FromQuery] int usuarioId, [FromQuery] bool soloCompletados = false)
+        public async Task<IActionResult> MisCursos([FromQuery] bool soloCompletados = false)
         {
-            var cursos = await _cursoUsuarioService.ObtenerCursosInscritosAsync(usuarioId, soloCompletados);
+            var cursos = await cursoUsuarioService.ObtenerCursosInscritosAsync(
+                currentUser.GetRequiredUserId(), soloCompletados);
             return Ok(cursos);
         }
 
@@ -44,7 +42,7 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         [HttpPost("marcar-leccion")]
         public async Task<IActionResult> MarcarLeccion([FromBody] CursoProgresoLeccionDto dto)
         {
-            await _cursoUsuarioService.MarcarLeccionComoVistaAsync(dto);
+            await cursoUsuarioService.MarcarLeccionComoVistaAsync(dto, currentUser.GetRequiredUserId());
             return Ok(new { message = "Lección marcada como vista" });
         }
 
@@ -52,23 +50,28 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         [HttpPost("finalizar")]
         public async Task<IActionResult> FinalizarCurso([FromBody] CursoFinalizacionDto dto)
         {
-            await _cursoUsuarioService.FinalizarCursoAsync(dto);
+            await cursoUsuarioService.FinalizarCursoAsync(dto, currentUser.GetRequiredUserId());
             return Ok(new { message = "Curso finalizado correctamente" });
         }
 
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("progreso")]
-        public async Task<IActionResult> ObtenerProgreso([FromQuery] int cursoId, [FromQuery] int usuarioId)
+        public async Task<IActionResult> ObtenerProgreso([FromQuery] int cursoId)
         {
-            var porcentaje = await _cursoUsuarioService.ObtenerPorcentajeProgresoAsync(cursoId, usuarioId);
+            var usuarioId = currentUser.GetRequiredUserId();
+            var porcentaje = await cursoUsuarioService.ObtenerPorcentajeProgresoAsync(cursoId, usuarioId);
             return Ok(new { cursoId, usuarioId, porcentaje });
         }
 
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("detalle")]
-        public async Task<IActionResult> ObtenerCursoDetalle([FromQuery] int cursoId, [FromQuery] int usuarioId)
+        public async Task<IActionResult> ObtenerCursoDetalle([FromQuery] int cursoId)
         {
-            var curso = await _cursoUsuarioService.ObtenerCursoParaUsuarioAsync(cursoId, usuarioId);
+            var usuarioId = currentUser.GetRequiredUserId();
+            var curso = await cursoUsuarioService.ObtenerCursoParaUsuarioAsync(cursoId, usuarioId);
+            if (curso is null)
+                return NotFound(new { message = "Curso no encontrado o no está inscrito." });
+
             return Ok(curso);
         }
     }

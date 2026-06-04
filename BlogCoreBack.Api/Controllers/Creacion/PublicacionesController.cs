@@ -1,6 +1,6 @@
 ﻿using BlogCoreBack.Api.Authorization;
+using BlogCoreBack.Application.Abstractions.Security;
 using BlogCoreBack.Application.DTOs.Creacion;
-using BlogCoreBack.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,10 +11,14 @@ namespace BlogCoreBack.Api.Controllers.Creacion
     public class PublicacionesController : ControllerBase
     {
         private readonly IPublicacionService _publicacionService;
+        private readonly ICurrentUserService _currentUser;
 
-        public PublicacionesController(IPublicacionService publicacionService)
+        public PublicacionesController(
+            IPublicacionService publicacionService,
+            ICurrentUserService currentUser)
         {
             _publicacionService = publicacionService;
+            _currentUser = currentUser;
         }
 
         [HttpGet]
@@ -72,18 +76,18 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         [HttpGet("{id}/descargar-pdf")]
         public async Task<IActionResult> DescargarPdf(int id)
         {
-            var publicacion = await _publicacionService.GetByIdAsync(id);
-            if (publicacion?.DocumentoPdf == null)
+            var pdf = await _publicacionService.GetDocumentoPdfAsync(id);
+            if (pdf is null || pdf.Length == 0)
                 return NotFound("El documento PDF no existe.");
 
-            return File(publicacion.DocumentoPdf, "application/pdf", $"publicacion_{id}.pdf");
+            return File(pdf, "application/pdf", $"publicacion_{id}.pdf");
         }
 
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpPost("registrar/{publicacionId}")]
-        public async Task<IActionResult> RegistrarVista(int publicacionId, [FromQuery] int? usuarioId = null)
+        public async Task<IActionResult> RegistrarVista(int publicacionId)
         {
-            await _publicacionService.RegistrarVistaAsync(publicacionId, usuarioId);
+            await _publicacionService.RegistrarVistaAsync(publicacionId, _currentUser.GetRequiredUserId());
             return Ok(new { mensaje = "Vista registrada correctamente" });
         }
 

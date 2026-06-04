@@ -3,7 +3,5 @@
     public class CursoInscripcionDto
     {
         public int CursoId { get; set; }
-        public int UsuarioId { get; set; }
     }
-
 }

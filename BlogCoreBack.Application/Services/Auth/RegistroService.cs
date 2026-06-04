@@ -1,40 +1,37 @@
-using System;
 using System.Threading.Tasks;
 using BCrypt.Net;
+using BlogCoreBack.Application.Abstractions.Security;
+using BlogCoreBack.Application.Common.Exceptions;
 using BlogCoreBack.Application.DTOs.Auth;
-
-using BlogCoreBack.Application.Common.Security;
+using BlogCoreBack.Domain.Constants;
 using BlogCoreBack.Domain.Entities;
 using BlogCoreBack.Domain.Repositories;
-
 using BlogCoreBack.Application.Interfaces.Auth;
+
 namespace BlogCoreBack.Application.Services.Auth;
 
-public class RegistroService : IRegistroService
+public class RegistroService(
+    IUsuarioRepository usuarioRepo,
+    IPasswordDecryptor passwordDecryptor) : IRegistroService
 {
-	private readonly IUsuarioRepository _usuarioRepo;
+    public async Task RegistrarAsync(RegisterDTO request)
+    {
+        if (await usuarioRepo.EmailExisteAsync(request.Email))
+            throw new ConflictException("El correo ya se encuentra registrado.");
 
-	public RegistroService(IUsuarioRepository usuarioRepo)
-	{
-		_usuarioRepo = usuarioRepo;
-	}
+        var password = passwordDecryptor.Decrypt(request.Password);
+        var rolId = await usuarioRepo.ObtenerRolIdPorNombreAsync(AppRoles.Usuario);
 
-	public async Task RegistrarAsync(RegisterDTO request)
-	{
-		string passwordDesencriptado = EncriptadorAES.Decrypt(request.Password);
-		if (await _usuarioRepo.EmailExisteAsync(request.Email))
-		{
-			throw new Exception("El correo ya se encuentra registrado.");
-		}
-		Usuario usuario = new Usuario
-		{
-			FirstName = request.FirstName,
-			LastName = request.LastName,
-			Email = request.Email,
-			PhoneNumber = request.PhoneNumber,
-			PasswordHash = BCrypt.Net.BCrypt.HashPassword(passwordDesencriptado),
-			RolId = request.RolId
-		};
-		await _usuarioRepo.RegistrarUsuarioAsync(usuario);
-	}
+        var usuario = new Usuario
+        {
+            FirstName = request.FirstName,
+            LastName = request.LastName,
+            Email = request.Email,
+            PhoneNumber = request.PhoneNumber,
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
+            RolId = rolId
+        };
+
+        await usuarioRepo.RegistrarUsuarioAsync(usuario);
+    }
 }

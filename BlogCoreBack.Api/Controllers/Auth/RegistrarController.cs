@@ -1,6 +1,6 @@
 ﻿using BlogCoreBack.Application.DTOs.Auth;
-using BlogCoreBack.Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace BlogCoreBack.Api.Controllers.Auth
 {
@@ -8,20 +8,12 @@ namespace BlogCoreBack.Api.Controllers.Auth
     [Route("api/auth")]
     public class RegistrarController(IRegistroService registroService) : ControllerBase
     {
-        private readonly IRegistroService _registroService = registroService;
-
+        [EnableRateLimiting("auth")]
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDTO request)
         {
-            try
-            {
-                await _registroService.RegistrarAsync(request);
-                return Ok(new { status = true, message = "Usuario registrado exitosamente" });
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { status = false, message = ex.Message });
-            }
+            await registroService.RegistrarAsync(request);
+            return Ok(new { status = true, message = "Usuario registrado exitosamente" });
         }
     }
 }

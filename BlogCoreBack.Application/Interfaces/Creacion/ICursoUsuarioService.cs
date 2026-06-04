@@ -7,17 +7,11 @@ namespace BlogCoreBack.Application.Interfaces.Creacion;
 
 public interface ICursoUsuarioService
 {
-	Task InscribirseAsync(CursoInscripcionDto dto);
-
-	Task<IEnumerable<CursoInscritoDto>> ObtenerCursosInscritosAsync(int usuarioId, bool soloCompletados);
-
-	Task MarcarLeccionComoVistaAsync(CursoProgresoLeccionDto dto);
-
-	Task FinalizarCursoAsync(CursoFinalizacionDto dto);
-
-	Task<int> ObtenerPorcentajeProgresoAsync(int cursoId, int usuarioId);
-
-	Task<List<CursoDisponibleDto>> ObtenerCursosDisponiblesAsync(int usuarioId);
-
-	Task<CursoUsuarioDetalleDto?> ObtenerCursoParaUsuarioAsync(int cursoId, int usuarioId);
+    Task InscribirseAsync(int cursoId, int usuarioId);
+    Task<IEnumerable<CursoInscritoDto>> ObtenerCursosInscritosAsync(int usuarioId, bool soloCompletados);
+    Task MarcarLeccionComoVistaAsync(CursoProgresoLeccionDto dto, int usuarioId);
+    Task FinalizarCursoAsync(CursoFinalizacionDto dto, int usuarioId);
+    Task<int> ObtenerPorcentajeProgresoAsync(int cursoId, int usuarioId);
+    Task<List<CursoDisponibleDto>> ObtenerCursosDisponiblesAsync(int usuarioId);
+    Task<CursoUsuarioDetalleDto?> ObtenerCursoParaUsuarioAsync(int cursoId, int usuarioId);
 }

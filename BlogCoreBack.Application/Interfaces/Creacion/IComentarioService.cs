@@ -6,11 +6,8 @@ namespace BlogCoreBack.Application.Interfaces.Creacion;
 
 public interface IComentarioService
 {
-	Task<IEnumerable<ComentarioDto>> GetComentariosPorPublicacion(int publicacionId);
-
-	Task<ComentarioDto> CrearComentario(CrearComentarioDto dto);
-
-	Task<bool> EditarComentario(int comentarioId, int usuarioId, string nuevoContenido);
-
-	Task<bool> EliminarComentario(int comentarioId, int usuarioId);
+    Task<IEnumerable<ComentarioDto>> GetComentariosPorPublicacion(int publicacionId);
+    Task<ComentarioDto> CrearComentario(CrearComentarioDto dto, int usuarioId);
+    Task EditarComentario(int comentarioId, int usuarioId, string nuevoContenido);
+    Task EliminarComentario(int comentarioId, int usuarioId);
 }

@@ -27,5 +27,14 @@ namespace BlogCoreBack.Infrastructure.Repositories
                 .FirstOrDefaultAsync(u => u.Email == email);
         }
 
+        public async Task<int> ObtenerRolIdPorNombreAsync(string nombreRol)
+        {
+            var rol = await _context.Roles
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r => r.Nombre.ToLower() == nombreRol.ToLower())
+                ?? throw new InvalidOperationException($"Rol '{nombreRol}' no configurado en la base de datos.");
+
+            return rol.Id;
+        }
     }
 }

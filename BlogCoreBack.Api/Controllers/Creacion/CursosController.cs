@@ -1,6 +1,6 @@
 ﻿using BlogCoreBack.Api.Authorization;
 using BlogCoreBack.Application.DTOs.Creacion.Cursos;
-using BlogCoreBack.Domain.Entities.Curso;
+using BlogCoreBack.Application.DTOs.Creacion.Cursos.Get;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,9 +17,6 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             _cursoService = cursoService;
         }
 
-        /// <summary>
-        /// Crea un nuevo curso completo con módulos, lecciones y preguntas.
-        /// </summary>
         [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPost]
         [Consumes("multipart/form-data")]
@@ -29,9 +26,6 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return CreatedAtAction(nameof(ObtenerCurso), new { id }, new { id });
         }
 
-        /// <summary>
-        /// Edita un curso existente.
-        /// </summary>
         [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPut("{id}")]
         [Consumes("multipart/form-data")]
@@ -44,11 +38,8 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return NoContent();
         }
 
-        /// <summary>
-        /// Obtiene el detalle completo de un curso.
-        /// </summary>
         [HttpGet("{id}")]
-        public async Task<ActionResult<Curso>> ObtenerCurso(int id)
+        public async Task<ActionResult<CursoFormDto>> ObtenerCurso(int id)
         {
             var curso = await _cursoService.ObtenerCursoCompletoAsync(id);
             if (curso == null)

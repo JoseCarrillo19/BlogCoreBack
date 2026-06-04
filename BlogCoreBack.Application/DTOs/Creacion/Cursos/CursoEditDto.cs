@@ -11,10 +11,6 @@ namespace BlogCoreBack.Application.DTOs.Creacion.Cursos
         public string? VideoIntroUrl { get; set; }
         public IFormFile? DocumentoPdf { get; set; }
         public IFormFile? ImagenDestacada { get; set; }
-        public int AutorId { get; set; }
-
         public string Modulos { get; set; } = string.Empty;
-
     }
-
 }
