@@ -23,7 +23,13 @@ public static class PublicacionMapper
         CreadoPor = entity.CreadoPor,
         ModificadoPor = entity.ModificadoPor,
         FechaCreacion = entity.FechaCreacion,
-        FechaModificacion = entity.FechaModificacion
+        FechaModificacion = entity.FechaModificacion,
+        EsDestacado = entity.EsDestacado,
+        TiempoLecturaMinutos = entity.TiempoLecturaMinutos,
+        Etiquetas = entity.PublicacionEtiquetas?
+            .Select(pe => pe.Etiqueta?.Nombre ?? "")
+            .Where(n => n.Length > 0)
+            .ToList() ?? []
     };
 
     public static PublicacionListItemDto ToListItemDto(
@@ -43,6 +49,9 @@ public static class PublicacionMapper
         TotalReacciones = row.TotalReacciones,
         TotalComentarios = row.TotalComentarios,
         TotalVistas = row.TotalVistas,
-        UsuarioReacciono = usuarioReacciono
+        UsuarioReacciono = usuarioReacciono,
+        EsDestacado = row.EsDestacado,
+        TiempoLecturaMinutos = row.TiempoLecturaMinutos,
+        Etiquetas = row.Etiquetas
     };
 }

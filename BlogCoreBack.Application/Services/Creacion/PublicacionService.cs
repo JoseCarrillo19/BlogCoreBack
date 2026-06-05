@@ -7,6 +7,7 @@ using BlogCoreBack.Application.Common.Exceptions;
 using BlogCoreBack.Application.Common.Helpers;
 using BlogCoreBack.Application.Common.Models;
 using BlogCoreBack.Application.DTOs.Creacion;
+using BlogCoreBack.Application.Interfaces;
 using BlogCoreBack.Application.Interfaces.Creacion;
 using BlogCoreBack.Application.Mappings.Creacion;
 using BlogCoreBack.Domain.Entities;
@@ -16,8 +17,9 @@ namespace BlogCoreBack.Application.Services.Creacion;
 
 public class PublicacionService(
     IPublicacionRepository repo,
-    ICategoriaRepository categoriaRepository,
     IReaccionRepository reaccionRepository,
+    IPlatformRepository platformRepository,
+    IAuditoriaService auditoriaService,
     ICurrentUserService currentUser) : IPublicacionService
 {
     private const int MaxPageSize = 50;
@@ -72,6 +74,9 @@ public class PublicacionService(
         var imagenBytes = await FileConversionHelper.ToByteArrayAsync(dto.Imagen);
         var documentoBytes = await FileConversionHelper.ToByteArrayAsync(dto.DocumentoPdf);
 
+        var tiempoLectura = dto.TiempoLecturaMinutos
+            ?? LecturaEstimadaHelper.CalcularMinutos(dto.DescripcionLarga);
+
         var entity = new Publicacion
         {
             TituloCorto = dto.TituloCorto,
@@ -82,11 +87,18 @@ public class PublicacionService(
             CategoriaId = dto.CategoriaId,
             Imagen = imagenBytes,
             DocumentoPdf = documentoBytes,
+            EsDestacado = dto.EsDestacado,
+            TiempoLecturaMinutos = tiempoLectura,
             CreadoPor = currentUser.Email ?? "sistema",
             FechaCreacion = DateTime.UtcNow
         };
 
-        return await repo.CreateAsync(entity);
+        var id = await repo.CreateAsync(entity);
+        await AsignarEtiquetasAsync(id, dto.Etiquetas);
+        await auditoriaService.RegistrarAsync(
+            "Publicacion", id, "Crear",
+            currentUser.UserId, currentUser.Email ?? "sistema");
+        return id;
     }
 
     public async Task<bool> UpdateAsync(PublicacionEditDto dto)
@@ -96,6 +108,9 @@ public class PublicacionService(
 
         var imagenBytes = await FileConversionHelper.ToByteArrayAsync(dto.Imagen);
         var documentoBytes = await FileConversionHelper.ToByteArrayAsync(dto.DocumentoPdf);
+
+        var tiempoLectura = dto.TiempoLecturaMinutos
+            ?? LecturaEstimadaHelper.CalcularMinutos(dto.DescripcionLarga);
 
         var entity = new Publicacion
         {
@@ -108,16 +123,47 @@ public class PublicacionService(
             CategoriaId = dto.CategoriaId,
             Imagen = imagenBytes ?? existing.Imagen,
             DocumentoPdf = documentoBytes ?? existing.DocumentoPdf,
+            EsDestacado = dto.EsDestacado,
+            TiempoLecturaMinutos = tiempoLectura,
             CreadoPor = existing.CreadoPor,
             ModificadoPor = currentUser.Email ?? "sistema",
             FechaCreacion = existing.FechaCreacion,
             FechaModificacion = DateTime.UtcNow
         };
 
-        return await repo.UpdateAsync(entity);
+        var ok = await repo.UpdateAsync(entity);
+        if (ok)
+        {
+            await AsignarEtiquetasAsync(dto.Id, dto.Etiquetas);
+            await auditoriaService.RegistrarAsync(
+                "Publicacion", dto.Id, "Actualizar",
+                currentUser.UserId, currentUser.Email ?? "sistema");
+        }
+        return ok;
     }
 
-    public Task<bool> DeleteAsync(int id) => repo.DeleteAsync(id);
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var ok = await repo.DeleteAsync(id);
+        if (ok)
+        {
+            await auditoriaService.RegistrarAsync(
+                "Publicacion", id, "Eliminar",
+                currentUser.UserId, currentUser.Email ?? "sistema");
+        }
+        return ok;
+    }
+
+    private async Task AsignarEtiquetasAsync(int publicacionId, string? etiquetasCsv)
+    {
+        if (etiquetasCsv is null)
+            return;
+
+        var nombres = etiquetasCsv
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var ids = await platformRepository.ResolverEtiquetaIdsPorNombresAsync(nombres);
+        await platformRepository.AsignarEtiquetasPublicacionAsync(publicacionId, ids);
+    }
 
     public async Task RegistrarVistaAsync(int publicacionId, int usuarioId)
     {

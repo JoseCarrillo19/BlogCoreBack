@@ -5,6 +5,7 @@ using BlogCoreBack.Application.Common.Exceptions;
 using BlogCoreBack.Application.Configuration;
 using BlogCoreBack.Application.DTOs.Auth;
 using BlogCoreBack.Application.Interfaces.Auth;
+using BlogCoreBack.Application.Services.Users;
 using BlogCoreBack.Domain.Entities;
 using BlogCoreBack.Domain.Repositories;
 using Microsoft.Extensions.Options;
@@ -55,7 +56,9 @@ public class TokenService(
             LastName = usuario.LastName,
             Email = usuario.Email,
             PhoneNumber = usuario.PhoneNumber,
-            Rol = rol
+            Rol = rol,
+            TieneFotoPerfil = usuario.FotoPerfil is { Length: > 0 },
+            FotoPerfilVersion = PerfilService.ObtenerVersionFotoPerfil(usuario)
         };
     }
 

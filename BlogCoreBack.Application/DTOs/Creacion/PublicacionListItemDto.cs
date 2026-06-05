@@ -16,4 +16,7 @@ public class PublicacionListItemDto
     public int TotalComentarios { get; set; }
     public int TotalVistas { get; set; }
     public bool? UsuarioReacciono { get; set; }
+    public bool EsDestacado { get; set; }
+    public int? TiempoLecturaMinutos { get; set; }
+    public List<string> Etiquetas { get; set; } = [];
 }

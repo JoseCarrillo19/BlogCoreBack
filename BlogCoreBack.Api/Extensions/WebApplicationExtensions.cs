@@ -11,7 +11,11 @@ public static class WebApplicationExtensions
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();
-            app.UseSwaggerUI();
+            app.UseSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/swagger/v1/swagger.json", "BlogCoreBack API v1");
+                options.RoutePrefix = "swagger";
+            });
         }
 
         app.UseHttpsRedirection();

@@ -7,5 +7,6 @@
         public string Autor { get; set; } = default!;
         public int UsuarioId { get; set; }
         public DateTime FechaCreacion { get; set; }
+        public bool TieneFotoPerfil { get; set; }
     }
 }

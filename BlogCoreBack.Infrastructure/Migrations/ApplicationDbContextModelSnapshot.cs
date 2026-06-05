@@ -95,9 +95,18 @@ namespace BlogCoreBack.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("Aprobado")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("AprobadoPorUsuarioId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Contenido")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FechaAprobacion")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime2");
@@ -165,6 +174,34 @@ namespace BlogCoreBack.Infrastructure.Migrations
                     b.ToTable("Cursos");
                 });
 
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Curso.CursoLeccionCompletada", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CursoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaCompletada")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LeccionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "CursoId", "LeccionId")
+                        .IsUnique();
+
+                    b.ToTable("CursoLeccionesCompletadas");
+                });
+
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.Curso.CursoProgresoUsuario", b =>
                 {
                     b.Property<int>("Id")
@@ -208,65 +245,6 @@ namespace BlogCoreBack.Infrastructure.Migrations
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("CursoProgresoUsuarios");
-                });
-
-            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Curso.CursoLeccionCompletada", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CursoId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("FechaCompletada")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("LeccionId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UsuarioId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UsuarioId", "CursoId", "LeccionId")
-                        .IsUnique();
-
-                    b.ToTable("CursoLeccionesCompletadas");
-                });
-
-            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Curso.UsuarioInsigniaCurso", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CursoId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("FechaObtencida")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Tipo")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int>("UsuarioId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CursoId");
-
-                    b.HasIndex("UsuarioId", "CursoId", "Tipo")
-                        .IsUnique();
-
-                    b.ToTable("UsuarioInsigniasCurso");
                 });
 
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.Curso.Leccion", b =>
@@ -385,6 +363,54 @@ namespace BlogCoreBack.Infrastructure.Migrations
                     b.ToTable("Preguntas");
                 });
 
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Curso.UsuarioInsigniaCurso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CursoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaObtencida")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CursoId");
+
+                    b.HasIndex("UsuarioId", "CursoId", "Tipo")
+                        .IsUnique();
+
+                    b.ToTable("UsuarioInsigniasCurso");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Etiqueta", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Etiquetas");
+                });
+
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.Evento", b =>
                 {
                     b.Property<int>("Id")
@@ -396,6 +422,9 @@ namespace BlogCoreBack.Infrastructure.Migrations
                     b.Property<string>("CreadoPor")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CupoMaximo")
+                        .HasColumnType("int");
 
                     b.Property<string>("Descripcion")
                         .IsRequired()
@@ -420,9 +449,109 @@ namespace BlogCoreBack.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Ubicacion")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.ToTable("Eventos");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.EventoAsistencia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EventoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.HasIndex("EventoId", "UsuarioId")
+                        .IsUnique();
+
+                    b.ToTable("EventoAsistencias");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.MuralComentario", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Contenido")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MuralPublicacionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MuralPublicacionId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("MuralComentarios");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.MuralPublicacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Aprobado")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("AprobadoPorUsuarioId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Contenido")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FechaAprobacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Rechazado")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("MuralPublicaciones");
                 });
 
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.Publicacion", b =>
@@ -451,6 +580,9 @@ namespace BlogCoreBack.Infrastructure.Migrations
                     b.Property<byte[]>("DocumentoPdf")
                         .HasColumnType("varbinary(max)");
 
+                    b.Property<bool>("EsDestacado")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime2");
 
@@ -462,6 +594,9 @@ namespace BlogCoreBack.Infrastructure.Migrations
 
                     b.Property<string>("ModificadoPor")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("TiempoLecturaMinutos")
+                        .HasColumnType("int");
 
                     b.Property<string>("TituloCorto")
                         .IsRequired()
@@ -479,6 +614,21 @@ namespace BlogCoreBack.Infrastructure.Migrations
                     b.HasIndex("CategoriaId");
 
                     b.ToTable("Publicaciones");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.PublicacionEtiqueta", b =>
+                {
+                    b.Property<int>("PublicacionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EtiquetaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("PublicacionId", "EtiquetaId");
+
+                    b.HasIndex("EtiquetaId");
+
+                    b.ToTable("PublicacionEtiquetas");
                 });
 
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.Reaccion", b =>
@@ -540,6 +690,40 @@ namespace BlogCoreBack.Infrastructure.Migrations
                     b.HasIndex("UsuarioId");
 
                     b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.RegistroAuditoria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Accion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Entidad")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EntidadId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioNombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RegistrosAuditoria");
                 });
 
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.Rol", b =>
@@ -619,6 +803,12 @@ namespace BlogCoreBack.Infrastructure.Migrations
 
                     b.Property<string>("FirstName")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("FotoPerfil")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("FotoPerfilContentType")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LastName")
@@ -761,25 +951,6 @@ namespace BlogCoreBack.Infrastructure.Migrations
                     b.Navigation("Usuario");
                 });
 
-            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Curso.UsuarioInsigniaCurso", b =>
-                {
-                    b.HasOne("BlogCoreBack.Domain.Entities.Curso.Curso", "Curso")
-                        .WithMany()
-                        .HasForeignKey("CursoId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("BlogCoreBack.Domain.Entities.Usuario", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Curso");
-
-                    b.Navigation("Usuario");
-                });
-
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.Curso.Leccion", b =>
                 {
                     b.HasOne("BlogCoreBack.Domain.Entities.Curso.Modulo", "Modulo")
@@ -824,6 +995,74 @@ namespace BlogCoreBack.Infrastructure.Migrations
                     b.Navigation("Leccion");
                 });
 
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Curso.UsuarioInsigniaCurso", b =>
+                {
+                    b.HasOne("BlogCoreBack.Domain.Entities.Curso.Curso", "Curso")
+                        .WithMany()
+                        .HasForeignKey("CursoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BlogCoreBack.Domain.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Curso");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.EventoAsistencia", b =>
+                {
+                    b.HasOne("BlogCoreBack.Domain.Entities.Evento", "Evento")
+                        .WithMany("Asistencias")
+                        .HasForeignKey("EventoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlogCoreBack.Domain.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Evento");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.MuralComentario", b =>
+                {
+                    b.HasOne("BlogCoreBack.Domain.Entities.MuralPublicacion", "MuralPublicacion")
+                        .WithMany("Comentarios")
+                        .HasForeignKey("MuralPublicacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlogCoreBack.Domain.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MuralPublicacion");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.MuralPublicacion", b =>
+                {
+                    b.HasOne("BlogCoreBack.Domain.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.Publicacion", b =>
                 {
                     b.HasOne("BlogCoreBack.Domain.Entities.Categoria", "Categoria")
@@ -833,6 +1072,25 @@ namespace BlogCoreBack.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Categoria");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.PublicacionEtiqueta", b =>
+                {
+                    b.HasOne("BlogCoreBack.Domain.Entities.Etiqueta", "Etiqueta")
+                        .WithMany("PublicacionEtiquetas")
+                        .HasForeignKey("EtiquetaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlogCoreBack.Domain.Entities.Publicacion", "Publicacion")
+                        .WithMany("PublicacionEtiquetas")
+                        .HasForeignKey("PublicacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Etiqueta");
+
+                    b.Navigation("Publicacion");
                 });
 
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.Reaccion", b =>
@@ -913,6 +1171,26 @@ namespace BlogCoreBack.Infrastructure.Migrations
             modelBuilder.Entity("BlogCoreBack.Domain.Entities.Curso.Pregunta", b =>
                 {
                     b.Navigation("Opciones");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Etiqueta", b =>
+                {
+                    b.Navigation("PublicacionEtiquetas");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Evento", b =>
+                {
+                    b.Navigation("Asistencias");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.MuralPublicacion", b =>
+                {
+                    b.Navigation("Comentarios");
+                });
+
+            modelBuilder.Entity("BlogCoreBack.Domain.Entities.Publicacion", b =>
+                {
+                    b.Navigation("PublicacionEtiquetas");
                 });
 #pragma warning restore 612, 618
         }

@@ -65,6 +65,26 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         }
 
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
+        [HttpGet("cursos-completados")]
+        public async Task<IActionResult> ObtenerCursosCompletados(
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamanoPagina = 8)
+        {
+            var result = await cursoUsuarioService.ObtenerCursosCompletadosPaginadosAsync(
+                currentUser.GetRequiredUserId(), pagina, tamanoPagina);
+            return Ok(result);
+        }
+
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
+        [HttpGet("certificado")]
+        public async Task<IActionResult> DescargarCertificado([FromQuery] int cursoId)
+        {
+            var pdf = await cursoUsuarioService.GenerarCertificadoPdfAsync(
+                cursoId, currentUser.GetRequiredUserId());
+            return File(pdf, "application/pdf", $"certificado-curso-{cursoId}.pdf");
+        }
+
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
         [HttpGet("progreso")]
         public async Task<IActionResult> ObtenerProgreso([FromQuery] int cursoId)
         {

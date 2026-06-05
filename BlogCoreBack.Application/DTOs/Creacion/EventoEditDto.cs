@@ -11,6 +11,7 @@ namespace BlogCoreBack.Application.DTOs.Creacion
 
         public string ModificadoPor { get; set; } = default!;
         public DateTime FechaEvento { get; set; }
-
+        public int? CupoMaximo { get; set; }
+        public string? Ubicacion { get; set; }
     }
 }

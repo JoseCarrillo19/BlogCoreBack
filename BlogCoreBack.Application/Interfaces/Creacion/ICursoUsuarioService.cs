@@ -16,4 +16,7 @@ public interface ICursoUsuarioService
     Task<List<CursoDisponibleDto>> ObtenerCursosDisponiblesAsync(int usuarioId);
     Task<CursoUsuarioDetalleDto?> ObtenerCursoParaUsuarioAsync(int cursoId, int usuarioId);
     Task<PerfilLogrosDto> ObtenerLogrosPerfilAsync(int usuarioId);
+    Task<CursosCompletadosPaginadosDto> ObtenerCursosCompletadosPaginadosAsync(
+        int usuarioId, int pagina, int tamanoPagina);
+    Task<byte[]> GenerarCertificadoPdfAsync(int cursoId, int usuarioId);
 }

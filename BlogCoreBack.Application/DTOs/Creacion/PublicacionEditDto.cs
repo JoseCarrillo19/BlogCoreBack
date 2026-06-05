@@ -13,5 +13,8 @@ namespace BlogCoreBack.Application.DTOs.Creacion
         public int CategoriaId { get; set; }
         public IFormFile? Imagen { get; set; }
         public IFormFile? DocumentoPdf { get; set; }
+        public bool EsDestacado { get; set; }
+        public int? TiempoLecturaMinutos { get; set; }
+        public string? Etiquetas { get; set; }
     }
 }

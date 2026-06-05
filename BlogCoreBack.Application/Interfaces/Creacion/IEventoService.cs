@@ -18,4 +18,9 @@ public interface IEventoService
 	Task<bool> DeleteAsync(int id);
 
 	Task<IEnumerable<EventoResponseDto>> GetByFechaAsync(DateTime fecha);
+	Task<IEnumerable<EventoResponseDto>> GetAllParaUsuarioAsync(int? usuarioId);
+	Task<bool> RegistrarAsistenciaAsync(int eventoId, int usuarioId);
+	Task CancelarAsistenciaAsync(int eventoId, int usuarioId);
+	Task<IEnumerable<EventoAsistenteDto>> ObtenerAsistentesAsync(int eventoId);
+	Task<string?> GenerarArchivoIcsAsync(int eventoId);
 }

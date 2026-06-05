@@ -12,6 +12,9 @@
         public string CreadoPor { get; set; } = default!;
         public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;
         public DateTime FechaEvento { get; set; }
+        public int? CupoMaximo { get; set; }
+        public string? Ubicacion { get; set; }
 
+        public ICollection<EventoAsistencia> Asistencias { get; set; } = [];
     }
 }

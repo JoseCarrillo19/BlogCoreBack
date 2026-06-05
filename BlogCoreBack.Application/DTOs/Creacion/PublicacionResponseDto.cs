@@ -16,5 +16,8 @@
         public string? ModificadoPor { get; set; }
         public DateTime FechaCreacion { get; set; }
         public DateTime? FechaModificacion { get; set; }
+        public bool EsDestacado { get; set; }
+        public int? TiempoLecturaMinutos { get; set; }
+        public List<string> Etiquetas { get; set; } = [];
     }
 }

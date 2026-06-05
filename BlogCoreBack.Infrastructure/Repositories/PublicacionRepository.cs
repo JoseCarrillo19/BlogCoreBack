@@ -14,6 +14,8 @@ namespace BlogCoreBack.Infrastructure.Repositories
         {
             return await _context.Publicaciones
                 .Include(p => p.Categoria)
+                .Include(p => p.PublicacionEtiquetas)
+                    .ThenInclude(pe => pe.Etiqueta)
                 .ToListAsync();
         }
 
@@ -32,7 +34,8 @@ namespace BlogCoreBack.Infrastructure.Repositories
             var totalCount = await query.CountAsync();
 
             var items = await query
-                .OrderByDescending(p => p.FechaCreacion)
+                .OrderByDescending(p => p.EsDestacado)
+                .ThenByDescending(p => p.FechaCreacion)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .Select(p => new PublicacionListRow
@@ -49,8 +52,27 @@ namespace BlogCoreBack.Infrastructure.Repositories
                     TotalReacciones = _context.Reacciones.Count(r => r.PublicacionId == p.Id),
                     TotalComentarios = _context.Comentarios.Count(c => c.PublicacionId == p.Id),
                     TotalVistas = _context.VistaPublicaciones.Count(v => v.PublicacionId == p.Id),
+                    EsDestacado = p.EsDestacado,
+                    TiempoLecturaMinutos = p.TiempoLecturaMinutos,
                 })
                 .ToListAsync();
+
+            if (items.Count > 0)
+            {
+                var ids = items.Select(i => i.Id).ToList();
+                var etiquetasPorPub = await _context.PublicacionEtiquetas
+                    .Where(pe => ids.Contains(pe.PublicacionId))
+                    .Include(pe => pe.Etiqueta)
+                    .ToListAsync();
+
+                foreach (var item in items)
+                {
+                    item.Etiquetas = etiquetasPorPub
+                        .Where(pe => pe.PublicacionId == item.Id)
+                        .Select(pe => pe.Etiqueta!.Nombre)
+                        .ToList();
+                }
+            }
 
             return (items, totalCount);
         }
@@ -58,8 +80,10 @@ namespace BlogCoreBack.Infrastructure.Repositories
         public async Task<Publicacion?> GetByIdAsync(int id)
         {
             return await _context.Publicaciones
-             .Include(p => p.Categoria)
-             .FirstOrDefaultAsync(p => p.Id == id);
+                .Include(p => p.Categoria)
+                .Include(p => p.PublicacionEtiquetas)
+                    .ThenInclude(pe => pe.Etiqueta)
+                .FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task<int> CreateAsync(Publicacion entity)

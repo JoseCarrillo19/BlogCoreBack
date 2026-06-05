@@ -15,6 +15,9 @@
         public DateTime? FechaModificacion { get; set; }
         public string? ModificadoPor { get; set; }
 
+        public byte[]? FotoPerfil { get; set; }
+        public string? FotoPerfilContentType { get; set; }
+
         public Rol? Rol { get; set; }
     }
 

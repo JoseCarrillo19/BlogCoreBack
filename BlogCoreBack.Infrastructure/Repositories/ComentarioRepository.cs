@@ -1,4 +1,5 @@
 ﻿using BlogCoreBack.Domain.Entities;
+using BlogCoreBack.Domain.ReadModels;
 using BlogCoreBack.Domain.Repositories;
 using BlogCoreBack.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -9,12 +10,21 @@ namespace BlogCoreBack.Infrastructure.Repositories
     {
         private readonly ApplicationDbContext _context = context;
 
-        public async Task<IEnumerable<Comentario>> GetByPublicacionIdAsync(int publicacionId)
+        public async Task<IEnumerable<ComentarioListItem>> GetByPublicacionIdAsync(int publicacionId)
         {
             return await _context.Comentarios
-                .Include(c => c.Usuario)
                 .Where(c => c.PublicacionId == publicacionId)
                 .OrderByDescending(c => c.FechaCreacion)
+                .Select(c => new ComentarioListItem
+                {
+                    Id = c.Id,
+                    Contenido = c.Contenido,
+                    UsuarioId = c.UsuarioId,
+                    AutorFirstName = c.Usuario.FirstName,
+                    AutorLastName = c.Usuario.LastName,
+                    TieneFotoPerfil = c.Usuario.FotoPerfil != null && c.Usuario.FotoPerfil.Length > 0,
+                    FechaCreacion = c.FechaCreacion
+                })
                 .ToListAsync();
         }
 

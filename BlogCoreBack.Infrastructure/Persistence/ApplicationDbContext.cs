@@ -27,6 +27,12 @@ namespace BlogCoreBack.Infrastructure.Persistence
         public DbSet<Reaccion> Reacciones { get; set; }
         public DbSet<Comentario> Comentarios { get; set; }
         public DbSet<VistaPublicacion> VistaPublicaciones { get; set; }
+        public DbSet<Etiqueta> Etiquetas { get; set; }
+        public DbSet<PublicacionEtiqueta> PublicacionEtiquetas { get; set; }
+        public DbSet<EventoAsistencia> EventoAsistencias { get; set; }
+        public DbSet<RegistroAuditoria> RegistrosAuditoria { get; set; }
+        public DbSet<MuralPublicacion> MuralPublicaciones { get; set; }
+        public DbSet<MuralComentario> MuralComentarios { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -79,6 +85,52 @@ namespace BlogCoreBack.Infrastructure.Persistence
                 .HasOne(c => c.Usuario)
                 .WithMany()
                 .HasForeignKey(c => c.UsuarioId);
+
+            modelBuilder.Entity<PublicacionEtiqueta>()
+                .HasKey(pe => new { pe.PublicacionId, pe.EtiquetaId });
+
+            modelBuilder.Entity<PublicacionEtiqueta>()
+                .HasOne(pe => pe.Publicacion)
+                .WithMany(p => p.PublicacionEtiquetas)
+                .HasForeignKey(pe => pe.PublicacionId);
+
+            modelBuilder.Entity<PublicacionEtiqueta>()
+                .HasOne(pe => pe.Etiqueta)
+                .WithMany(e => e.PublicacionEtiquetas)
+                .HasForeignKey(pe => pe.EtiquetaId);
+
+            modelBuilder.Entity<EventoAsistencia>()
+                .HasIndex(x => new { x.EventoId, x.UsuarioId })
+                .IsUnique();
+
+            modelBuilder.Entity<EventoAsistencia>()
+                .HasOne(a => a.Evento)
+                .WithMany(e => e.Asistencias)
+                .HasForeignKey(a => a.EventoId);
+
+            modelBuilder.Entity<EventoAsistencia>()
+                .HasOne(a => a.Usuario)
+                .WithMany()
+                .HasForeignKey(a => a.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<MuralPublicacion>()
+                .HasOne(p => p.Usuario)
+                .WithMany()
+                .HasForeignKey(p => p.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<MuralComentario>()
+                .HasOne(c => c.MuralPublicacion)
+                .WithMany(p => p.Comentarios)
+                .HasForeignKey(c => c.MuralPublicacionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<MuralComentario>()
+                .HasOne(c => c.Usuario)
+                .WithMany()
+                .HasForeignKey(c => c.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

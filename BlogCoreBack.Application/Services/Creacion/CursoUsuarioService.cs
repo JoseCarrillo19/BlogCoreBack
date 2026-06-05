@@ -6,8 +6,10 @@ using BlogCoreBack.Application.Common.Exceptions;
 using BlogCoreBack.Application.DTOs.Creacion.Cursos;
 using BlogCoreBack.Application.DTOs.Creacion.Cursos.Get;
 using BlogCoreBack.Application.Interfaces.Creacion;
+using BlogCoreBack.Domain.Constants;
 using BlogCoreBack.Domain.Entities.Curso;
 using BlogCoreBack.Domain.Repositories;
+using BlogCoreBack.Application.Common.Pdf;
 
 namespace BlogCoreBack.Application.Services.Creacion;
 
@@ -91,7 +93,21 @@ public class CursoUsuarioService(ICursoProgresoRepository cursoProgresoRepositor
         var progreso = await cursoProgresoRepository.ObtenerProgresoAsync(dto.CursoId, usuarioId)
             ?? throw new BusinessRuleException("No está inscrito en este curso.");
 
+        if (progreso.Estado == "Completado")
+            throw new BusinessRuleException("Este curso ya fue completado.");
+
+        var totalLecciones = await cursoProgresoRepository.ObtenerTotalLeccionesAsync(dto.CursoId);
+        var leccionesCompletadas = await cursoProgresoRepository.ContarLeccionesCompletadasAsync(
+            dto.CursoId, usuarioId);
+
+        if (totalLecciones > 0 && leccionesCompletadas < totalLecciones)
+            throw new BusinessRuleException("Debes completar todas las lecciones antes de finalizar el curso.");
+
         var calificacion = dto.CalificacionFinal.GetValueOrDefault();
+
+        if (calificacion < CursoRules.CalificacionMinimaCompletar)
+            throw new BusinessRuleException(
+                $"Necesitas al menos {CursoRules.CalificacionMinimaCompletar}% de aciertos para completar el curso. Tu calificación actual es {calificacion}%.");
         progreso.Estado = "Completado";
         progreso.FechaFinalizacion = DateTime.UtcNow;
         progreso.CalificacionFinal = calificacion;
@@ -160,11 +176,13 @@ public class CursoUsuarioService(ICursoProgresoRepository cursoProgresoRepositor
             .Select(i => i.CursoId)
             .ToHashSet();
 
+        var preview = completados.Take(3).ToList();
+
         return new PerfilLogrosDto
         {
             TotalCursosCompletados = completados.Count,
             TotalInsignias = insignias.Count,
-            CursosCompletados = completados.Select(p => new CursoLogroPerfilDto
+            CursosCompletados = preview.Select(p => new CursoLogroPerfilDto
             {
                 CursoId = p.CursoId,
                 Titulo = p.Curso.Titulo,
@@ -176,6 +194,59 @@ public class CursoUsuarioService(ICursoProgresoRepository cursoProgresoRepositor
                 .Select(i => MapearInsignia(i, i.Curso.Titulo))
                 .ToList()
         };
+    }
+
+    public async Task<CursosCompletadosPaginadosDto> ObtenerCursosCompletadosPaginadosAsync(
+        int usuarioId, int pagina, int tamanoPagina)
+    {
+        pagina = Math.Max(1, pagina);
+        tamanoPagina = Math.Clamp(tamanoPagina, 1, 50);
+
+        var (items, total) = await cursoProgresoRepository.ObtenerCursosCompletadosPaginadosAsync(
+            usuarioId, pagina, tamanoPagina);
+
+        var insignias = await cursoProgresoRepository.ObtenerInsigniasUsuarioAsync(usuarioId);
+        var cursosConInsignia = insignias
+            .Where(i => i.Tipo == UsuarioInsigniaCurso.TipoPuntuacionPerfecta)
+            .Select(i => i.CursoId)
+            .ToHashSet();
+
+        return new CursosCompletadosPaginadosDto
+        {
+            Items = items.Select(p => new CursoLogroPerfilDto
+            {
+                CursoId = p.CursoId,
+                Titulo = p.Curso.Titulo,
+                CalificacionFinal = p.CalificacionFinal ?? 0,
+                FechaFinalizacion = p.FechaFinalizacion,
+                TieneInsigniaPerfecta = cursosConInsignia.Contains(p.CursoId)
+            }).ToList(),
+            Total = total,
+            Pagina = pagina,
+            TamanoPagina = tamanoPagina,
+            TotalPaginas = (int)Math.Ceiling(total / (double)tamanoPagina)
+        };
+    }
+
+    public async Task<byte[]> GenerarCertificadoPdfAsync(int cursoId, int usuarioId)
+    {
+        var progreso = await cursoProgresoRepository.ObtenerProgresoAsync(cursoId, usuarioId)
+            ?? throw new BusinessRuleException("No está inscrito en este curso.");
+
+        if (progreso.Estado != "Completado")
+            throw new BusinessRuleException("Solo puedes descargar el certificado de cursos completados.");
+
+        var curso = await cursoProgresoRepository.ObtenerCursoResumenAsync(cursoId)
+            ?? throw new NotFoundException("curso");
+
+        var nombreUsuario = await cursoProgresoRepository.ObtenerNombreUsuarioAsync(usuarioId)
+            ?? "Participante";
+
+        return CertificadoPdfBuilder.Generar(
+            nombreUsuario,
+            curso.Titulo,
+            progreso.CalificacionFinal ?? 0,
+            progreso.FechaFinalizacion);
     }
 
     private static InsigniaUsuarioDto MapearInsignia(UsuarioInsigniaCurso insignia, string cursoTitulo) =>

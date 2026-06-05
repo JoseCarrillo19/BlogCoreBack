@@ -30,6 +30,8 @@ public static class DependencyInjection
         services.AddScoped<ICursoProgresoRepository, CursoProgresoRepository>();
         services.AddScoped<IReaccionRepository, ReaccionRepository>();
         services.AddScoped<IComentarioRepository, ComentarioRepository>();
+        services.AddScoped<IPlatformRepository, PlatformRepository>();
+        services.AddScoped<IMuralRepository, MuralRepository>();
 
         return services;
     }

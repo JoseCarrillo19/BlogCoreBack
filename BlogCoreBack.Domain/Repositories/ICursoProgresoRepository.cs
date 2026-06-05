@@ -1,4 +1,5 @@
 ﻿using BlogCoreBack.Domain.Entities.Curso;
+using BlogCoreBack.Domain.Models;
 
 namespace BlogCoreBack.Domain.Repositories
 {
@@ -20,7 +21,11 @@ namespace BlogCoreBack.Domain.Repositories
         Task RegistrarInsigniaAsync(UsuarioInsigniaCurso insignia);
         Task<List<UsuarioInsigniaCurso>> ObtenerInsigniasUsuarioAsync(int usuarioId);
         Task<List<CursoProgresoUsuario>> ObtenerCursosCompletadosAsync(int usuarioId);
+        Task<(List<CursoProgresoUsuario> Items, int Total)> ObtenerCursosCompletadosPaginadosAsync(
+            int usuarioId, int pagina, int tamanoPagina);
+        Task<List<RankingUsuarioDatos>> ObtenerDatosRankingAsync();
         Task<Curso?> ObtenerCursoResumenAsync(int cursoId);
+        Task<string?> ObtenerNombreUsuarioAsync(int usuarioId);
         void Update(CursoProgresoUsuario progreso);
         Task SaveAsync();
     }

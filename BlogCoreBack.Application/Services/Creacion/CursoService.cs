@@ -13,12 +13,14 @@ using BlogCoreBack.Domain.Entities.Curso;
 using BlogCoreBack.Domain.Repositories;
 using Newtonsoft.Json;
 
+using BlogCoreBack.Application.Interfaces;
 using BlogCoreBack.Application.Interfaces.Creacion;
 namespace BlogCoreBack.Application.Services.Creacion;
 
 public class CursoService(
 	ICursoRepository cursoRepository,
-	ICurrentUserService currentUser) : ICursoService
+	ICurrentUserService currentUser,
+	IAuditoriaService auditoriaService) : ICursoService
 {
 	private readonly ICursoRepository _cursoRepository = cursoRepository;
 
@@ -76,6 +78,9 @@ public class CursoService(
 		Curso curso5 = curso;
 		await _cursoRepository.AddAsync(curso5);
 		await _cursoRepository.SaveChangesAsync();
+		await auditoriaService.RegistrarAsync(
+			"Curso", curso5.Id, "Crear",
+			currentUser.UserId, currentUser.Email ?? "sistema");
 		return curso5.Id;
 	}
 
@@ -135,6 +140,9 @@ public class CursoService(
 		curso.Modulos = curso.Modulos.ToList();
 		_cursoRepository.Update(curso);
 		await _cursoRepository.SaveChangesAsync();
+		await auditoriaService.RegistrarAsync(
+			"Curso", dto.Id, "Actualizar",
+			currentUser.UserId, currentUser.Email ?? "sistema");
 	}
 
 	public Task<CursoFormDto?> ObtenerCursoCompletoAsync(int id) =>

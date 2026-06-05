@@ -1,8 +1,12 @@
 using BlogCoreBack.Application.Validators.Auth;
+using BlogCoreBack.Application.Interfaces;
+using BlogCoreBack.Application.Interfaces.Admin;
 using BlogCoreBack.Application.Interfaces.Auth;
 using BlogCoreBack.Application.Interfaces.Creacion;
 using BlogCoreBack.Application.Interfaces.Parametrizacion;
 using BlogCoreBack.Application.Interfaces.Users;
+using BlogCoreBack.Application.Services;
+using BlogCoreBack.Application.Services.Admin;
 using BlogCoreBack.Application.Services.Auth;
 using BlogCoreBack.Application.Services.Creacion;
 using BlogCoreBack.Application.Services.Parametrizacion;
@@ -24,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUsuarioService, UsuarioService>();
+        services.AddScoped<IPerfilService, PerfilService>();
 
         services.AddScoped<IAnuncioService, AnuncioService>();
         services.AddScoped<IEventoService, EventoService>();
@@ -33,8 +38,12 @@ public static class DependencyInjection
         services.AddScoped<ICategoriaService, CategoriaService>();
         services.AddScoped<ICursoService, CursoService>();
         services.AddScoped<ICursoUsuarioService, CursoUsuarioService>();
+        services.AddScoped<IRankingService, RankingService>();
+        services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IAuditoriaService, AuditoriaService>();
         services.AddScoped<IReaccionService, ReaccionService>();
         services.AddScoped<IComentarioService, ComentarioService>();
+        services.AddScoped<IMuralService, MuralService>();
 
         services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
 

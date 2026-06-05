@@ -47,7 +47,13 @@ namespace BlogCoreBack.Infrastructure.Repositories
             var existing = await _context.Usuarios.FindAsync(usuario.Id);
             if (existing == null) return false;
 
-            _context.Entry(existing).CurrentValues.SetValues(usuario);
+            if (!ReferenceEquals(existing, usuario))
+            {
+                _context.Entry(existing).CurrentValues.SetValues(usuario);
+            }
+
+            _context.Entry(existing).Property(u => u.FotoPerfil).IsModified = true;
+            _context.Entry(existing).Property(u => u.FotoPerfilContentType).IsModified = true;
             await _context.SaveChangesAsync();
             return true;
         }

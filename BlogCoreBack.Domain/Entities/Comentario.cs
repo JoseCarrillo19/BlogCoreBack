@@ -12,5 +12,9 @@
 
         public int UsuarioId { get; set; }
         public Usuario? Usuario { get; set; }
+
+        public bool Aprobado { get; set; }
+        public DateTime? FechaAprobacion { get; set; }
+        public int? AprobadoPorUsuarioId { get; set; }
     }
 }

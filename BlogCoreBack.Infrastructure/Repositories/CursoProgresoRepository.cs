@@ -1,4 +1,6 @@
-﻿using BlogCoreBack.Domain.Entities.Curso;
+﻿using BlogCoreBack.Domain.Constants;
+using BlogCoreBack.Domain.Entities.Curso;
+using BlogCoreBack.Domain.Models;
 using BlogCoreBack.Domain.Repositories;
 using BlogCoreBack.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -146,8 +148,83 @@ namespace BlogCoreBack.Infrastructure.Repositories
                 .OrderByDescending(x => x.FechaFinalizacion ?? x.FechaInicio)
                 .ToListAsync();
 
+        public async Task<(List<CursoProgresoUsuario> Items, int Total)> ObtenerCursosCompletadosPaginadosAsync(
+            int usuarioId, int pagina, int tamanoPagina)
+        {
+            var query = _context.CursoProgresoUsuarios
+                .Include(x => x.Curso)
+                .Where(x => x.UsuarioId == usuarioId && x.Estado == "Completado");
+
+            var total = await query.CountAsync();
+            var items = await query
+                .OrderByDescending(x => x.FechaFinalizacion ?? x.FechaInicio)
+                .Skip((pagina - 1) * tamanoPagina)
+                .Take(tamanoPagina)
+                .ToListAsync();
+
+            return (items, total);
+        }
+
+        public async Task<List<RankingUsuarioDatos>> ObtenerDatosRankingAsync()
+        {
+            var usuariosConProgreso = await _context.Usuarios
+                .Where(u => _context.CursoProgresoUsuarios.Any(p => p.UsuarioId == u.Id)
+                    || _context.UsuarioInsigniasCurso.Any(i => i.UsuarioId == u.Id))
+                .Select(u => new
+                {
+                    u.Id,
+                    u.FirstName,
+                    u.LastName,
+                    TieneFotoPerfil = u.FotoPerfil != null && u.FotoPerfil.Length > 0
+                })
+                .ToListAsync();
+
+            var completados = await _context.CursoProgresoUsuarios
+                .Where(p => p.Estado == "Completado"
+                    && p.CalificacionFinal >= CursoRules.CalificacionMinimaCompletar)
+                .GroupBy(p => p.UsuarioId)
+                .Select(g => new
+                {
+                    UsuarioId = g.Key,
+                    Count = g.Count(),
+                    Suma = g.Sum(p => p.CalificacionFinal ?? 0)
+                })
+                .ToListAsync();
+
+            var insignias = await _context.UsuarioInsigniasCurso
+                .GroupBy(i => i.UsuarioId)
+                .Select(g => new { UsuarioId = g.Key, Count = g.Count() })
+                .ToListAsync();
+
+            var completadosDict = completados.ToDictionary(x => x.UsuarioId);
+            var insigniasDict = insignias.ToDictionary(x => x.UsuarioId);
+
+            return usuariosConProgreso.Select(u =>
+            {
+                completadosDict.TryGetValue(u.Id, out var c);
+                insigniasDict.TryGetValue(u.Id, out var i);
+                return new RankingUsuarioDatos
+                {
+                    UsuarioId = u.Id,
+                    FirstName = u.FirstName,
+                    LastName = u.LastName,
+                    CursosCompletados = c?.Count ?? 0,
+                    TotalInsignias = i?.Count ?? 0,
+                    SumaCalificacionesCursos = (double)(c?.Suma ?? 0),
+                    TieneFotoPerfil = u.TieneFotoPerfil
+                };
+            }).ToList();
+        }
+
         public async Task<Curso?> ObtenerCursoResumenAsync(int cursoId)
             => await _context.Cursos.AsNoTracking().FirstOrDefaultAsync(c => c.Id == cursoId);
+
+        public async Task<string?> ObtenerNombreUsuarioAsync(int usuarioId)
+        {
+            var u = await _context.Usuarios.AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == usuarioId);
+            return u is null ? null : $"{u.FirstName} {u.LastName}".Trim();
+        }
 
     }
 
