@@ -1,5 +1,6 @@
 ﻿using BlogCoreBack.Api.Authorization;
 using BlogCoreBack.Application.Abstractions.Security;
+using BlogCoreBack.Application.Common.Models;
 using BlogCoreBack.Application.DTOs.Creacion;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,10 +23,31 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<PublicacionResponseDto>>> GetAll()
+        public async Task<ActionResult<PagedResult<PublicacionListItemDto>>> GetPaged(
+            [FromQuery] int? categoriaId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 12)
+        {
+            var result = await _publicacionService.GetPagedAsync(categoriaId, page, pageSize);
+            return Ok(result);
+        }
+
+        [Authorize(Policy = PolicyNames.ContentManagement)]
+        [HttpGet("completas")]
+        public async Task<ActionResult<IEnumerable<PublicacionResponseDto>>> GetAllCompletas()
         {
             var publicaciones = await _publicacionService.GetAllAsync();
             return Ok(publicaciones);
+        }
+
+        [HttpGet("{id}/imagen")]
+        public async Task<IActionResult> ObtenerImagen(int id)
+        {
+            var imagen = await _publicacionService.GetImagenAsync(id);
+            if (imagen is null || imagen.Length == 0)
+                return NotFound();
+
+            return File(imagen, "image/png");
         }
 
         [HttpGet("{id}")]

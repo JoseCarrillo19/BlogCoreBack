@@ -40,5 +40,21 @@ namespace BlogCoreBack.Infrastructure.Repositories
             return await _context.Reacciones
                 .CountAsync(r => r.PublicacionId == publicacionId);
         }
+
+        public async Task<IReadOnlyList<int>> ObtenerPublicacionIdsConReaccionAsync(
+            int usuarioId,
+            IReadOnlyList<int> publicacionIds)
+        {
+            if (publicacionIds.Count == 0)
+            {
+                return [];
+            }
+
+            return await _context.Reacciones
+                .AsNoTracking()
+                .Where(r => r.UsuarioId == usuarioId && publicacionIds.Contains(r.PublicacionId))
+                .Select(r => r.PublicacionId)
+                .ToListAsync();
+        }
     }
 }

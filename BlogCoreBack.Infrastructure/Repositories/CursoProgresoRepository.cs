@@ -25,18 +25,26 @@ namespace BlogCoreBack.Infrastructure.Repositories
 
         public async Task<IEnumerable<Curso>> ObtenerCursosAsync(int usuarioId, bool soloCompletados)
         {
-            var query = _context.CursoProgresoUsuarios
+            IQueryable<CursoProgresoUsuario> query = _context.CursoProgresoUsuarios
                 .Include(x => x.Curso)
-                    .ThenInclude(c => c.CursoProgresoUsuarios) 
+                    .ThenInclude(c => c.CursoProgresoUsuarios)
                 .Where(x => x.UsuarioId == usuarioId);
 
-            if (!soloCompletados)
-                query = query.Where(x => x.Estado != "Completado");
-
             if (soloCompletados)
-                query = query.Where(x => x.Estado == "Completado");
+            {
+                query = query
+                    .Where(x => x.Estado == "Completado")
+                    .OrderByDescending(x => x.FechaFinalizacion ?? x.FechaInicio);
+            }
+            else
+            {
+                query = query
+                    .Where(x => x.Estado != "Completado")
+                    .OrderByDescending(x => x.FechaInicio);
+            }
 
-            return await query.Select(x => x.Curso).ToListAsync();
+            var inscripciones = await query.ToListAsync();
+            return inscripciones.Select(x => x.Curso);
         }
 
 
@@ -49,6 +57,7 @@ namespace BlogCoreBack.Infrastructure.Repositories
 
             return await _context.Cursos
                 .Where(c => !cursosInscritos.Contains(c.Id))
+                .OrderByDescending(c => c.FechaCreacion)
                 .ToListAsync();
         }
 
@@ -56,12 +65,38 @@ namespace BlogCoreBack.Infrastructure.Repositories
         public async Task<int> ObtenerTotalLeccionesAsync(int cursoId)
             => await _context.Lecciones.CountAsync(l => l.Modulo.CursoId == cursoId);
 
-        public async Task<int> ObtenerLeccionesCompletadasAsync(int cursoId, int usuarioId)
-            => await _context.CursoProgresoUsuarios
-                .Where(x => x.CursoId == cursoId && x.UsuarioId == usuarioId && x.LeccionActualId != null)
-                .Select(x => x.LeccionActualId)
-                .Distinct()
-                .CountAsync();
+        public async Task<int> ContarLeccionesCompletadasAsync(int cursoId, int usuarioId)
+            => await _context.CursoLeccionesCompletadas
+                .CountAsync(x => x.CursoId == cursoId && x.UsuarioId == usuarioId);
+
+        public async Task<List<int>> ObtenerIdsLeccionesCompletadasAsync(int cursoId, int usuarioId)
+            => await _context.CursoLeccionesCompletadas
+                .Where(x => x.CursoId == cursoId && x.UsuarioId == usuarioId)
+                .Select(x => x.LeccionId)
+                .ToListAsync();
+
+        public async Task RegistrarLeccionCompletadaAsync(int usuarioId, int cursoId, int leccionId)
+        {
+            var existe = await _context.CursoLeccionesCompletadas.AnyAsync(x =>
+                x.UsuarioId == usuarioId && x.CursoId == cursoId && x.LeccionId == leccionId);
+
+            if (existe)
+                return;
+
+            await _context.CursoLeccionesCompletadas.AddAsync(new CursoLeccionCompletada
+            {
+                UsuarioId = usuarioId,
+                CursoId = cursoId,
+                LeccionId = leccionId,
+                FechaCompletada = DateTime.UtcNow
+            });
+        }
+
+        public async Task<int?> ObtenerModuloIdPorLeccionAsync(int leccionId)
+            => await _context.Lecciones
+                .Where(l => l.Id == leccionId)
+                .Select(l => (int?)l.ModuloId)
+                .FirstOrDefaultAsync();
 
         public async Task SaveAsync() => await _context.SaveChangesAsync();
 
@@ -85,6 +120,34 @@ namespace BlogCoreBack.Infrastructure.Repositories
         {
             _context.CursoProgresoUsuarios.Update(progreso);
         }
+
+        public async Task<int> ObtenerTotalPreguntasAsync(int cursoId)
+            => await _context.Preguntas
+                .CountAsync(p => p.Leccion.Modulo.CursoId == cursoId);
+
+        public async Task<bool> ExisteInsigniaAsync(int usuarioId, int cursoId, string tipo)
+            => await _context.UsuarioInsigniasCurso.AnyAsync(x =>
+                x.UsuarioId == usuarioId && x.CursoId == cursoId && x.Tipo == tipo);
+
+        public async Task RegistrarInsigniaAsync(UsuarioInsigniaCurso insignia)
+            => await _context.UsuarioInsigniasCurso.AddAsync(insignia);
+
+        public async Task<List<UsuarioInsigniaCurso>> ObtenerInsigniasUsuarioAsync(int usuarioId)
+            => await _context.UsuarioInsigniasCurso
+                .Include(x => x.Curso)
+                .Where(x => x.UsuarioId == usuarioId)
+                .OrderByDescending(x => x.FechaObtencida)
+                .ToListAsync();
+
+        public async Task<List<CursoProgresoUsuario>> ObtenerCursosCompletadosAsync(int usuarioId)
+            => await _context.CursoProgresoUsuarios
+                .Include(x => x.Curso)
+                .Where(x => x.UsuarioId == usuarioId && x.Estado == "Completado")
+                .OrderByDescending(x => x.FechaFinalizacion ?? x.FechaInicio)
+                .ToListAsync();
+
+        public async Task<Curso?> ObtenerCursoResumenAsync(int cursoId)
+            => await _context.Cursos.AsNoTracking().FirstOrDefaultAsync(c => c.Id == cursoId);
 
     }
 

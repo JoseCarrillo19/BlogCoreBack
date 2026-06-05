@@ -1,4 +1,5 @@
 ﻿using BlogCoreBack.Domain.Entities;
+using BlogCoreBack.Domain.ReadModels;
 using BlogCoreBack.Domain.Repositories;
 using BlogCoreBack.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,44 @@ namespace BlogCoreBack.Infrastructure.Repositories
             return await _context.Publicaciones
                 .Include(p => p.Categoria)
                 .ToListAsync();
+        }
+
+        public async Task<(IReadOnlyList<PublicacionListRow> Items, int TotalCount)> GetPagedAsync(
+            int? categoriaId,
+            int page,
+            int pageSize)
+        {
+            var query = _context.Publicaciones.AsNoTracking();
+
+            if (categoriaId.HasValue)
+            {
+                query = query.Where(p => p.CategoriaId == categoriaId.Value);
+            }
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .OrderByDescending(p => p.FechaCreacion)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(p => new PublicacionListRow
+                {
+                    Id = p.Id,
+                    TituloCorto = p.TituloCorto,
+                    DescripcionCorta = p.DescripcionCorta,
+                    CategoriaId = p.CategoriaId,
+                    Categoria = p.Categoria != null ? p.Categoria.Nombre : "Sin categoría",
+                    CreadoPor = p.CreadoPor,
+                    FechaCreacion = p.FechaCreacion,
+                    TieneImagen = p.Imagen != null && p.Imagen.Length > 0,
+                    TieneDocumentoPdf = p.DocumentoPdf != null && p.DocumentoPdf.Length > 0,
+                    TotalReacciones = _context.Reacciones.Count(r => r.PublicacionId == p.Id),
+                    TotalComentarios = _context.Comentarios.Count(c => c.PublicacionId == p.Id),
+                    TotalVistas = _context.VistaPublicaciones.Count(v => v.PublicacionId == p.Id),
+                })
+                .ToListAsync();
+
+            return (items, totalCount);
         }
 
         public async Task<Publicacion?> GetByIdAsync(int id)
@@ -68,6 +107,15 @@ namespace BlogCoreBack.Infrastructure.Repositories
                 .AsNoTracking()
                 .Where(p => p.Id == id)
                 .Select(p => p.DocumentoPdf)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<byte[]?> GetImagenAsync(int id)
+        {
+            return await _context.Publicaciones
+                .AsNoTracking()
+                .Where(p => p.Id == id)
+                .Select(p => p.Imagen)
                 .FirstOrDefaultAsync();
         }
     }

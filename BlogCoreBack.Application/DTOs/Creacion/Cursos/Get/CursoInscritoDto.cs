@@ -8,5 +8,6 @@
         public int PorcentajeCompletado { get; set; }
         public string? ImagenBase64 { get; set; }
         public string Estado { get; set; } = default!;
+        public decimal? CalificacionFinal { get; set; }
     }
 }

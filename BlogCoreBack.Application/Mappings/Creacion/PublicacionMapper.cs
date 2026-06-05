@@ -1,5 +1,6 @@
 ﻿using BlogCoreBack.Application.DTOs.Creacion;
 using BlogCoreBack.Domain.Entities;
+using BlogCoreBack.Domain.ReadModels;
 
 namespace BlogCoreBack.Application.Mappings.Creacion;
 
@@ -23,5 +24,25 @@ public static class PublicacionMapper
         ModificadoPor = entity.ModificadoPor,
         FechaCreacion = entity.FechaCreacion,
         FechaModificacion = entity.FechaModificacion
+    };
+
+    public static PublicacionListItemDto ToListItemDto(
+        PublicacionListRow row,
+        bool? usuarioReacciono = null) => new()
+    {
+        Id = row.Id,
+        TituloCorto = row.TituloCorto,
+        DescripcionCorta = row.DescripcionCorta,
+        Categoria = row.Categoria,
+        CategoriaId = row.CategoriaId,
+        CreadoPor = row.CreadoPor,
+        FechaCreacion = row.FechaCreacion,
+        TieneImagen = row.TieneImagen,
+        TieneDocumentoPdf = row.TieneDocumentoPdf,
+        ImagenUrl = row.TieneImagen ? $"/api/publicaciones/{row.Id}/imagen" : null,
+        TotalReacciones = row.TotalReacciones,
+        TotalComentarios = row.TotalComentarios,
+        TotalVistas = row.TotalVistas,
+        UsuarioReacciono = usuarioReacciono
     };
 }

@@ -6,5 +6,6 @@
         public string Titulo { get; set; } = default!;
         public string DescripcionCorta { get; set; } = default!;
         public string? ImagenBase64 { get; set; }
+        public DateTime FechaCreacion { get; set; }
     }
 }

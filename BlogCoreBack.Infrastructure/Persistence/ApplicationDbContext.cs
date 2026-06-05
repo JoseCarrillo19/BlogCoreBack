@@ -22,6 +22,8 @@ namespace BlogCoreBack.Infrastructure.Persistence
         public DbSet<Pregunta> Preguntas { get; set; }
         public DbSet<OpcionPregunta> OpcionesPregunta { get; set; }
         public DbSet<CursoProgresoUsuario> CursoProgresoUsuarios { get; set; }
+        public DbSet<CursoLeccionCompletada> CursoLeccionesCompletadas { get; set; }
+        public DbSet<UsuarioInsigniaCurso> UsuarioInsigniasCurso { get; set; }
         public DbSet<Reaccion> Reacciones { get; set; }
         public DbSet<Comentario> Comentarios { get; set; }
         public DbSet<VistaPublicacion> VistaPublicaciones { get; set; }
@@ -46,6 +48,26 @@ namespace BlogCoreBack.Infrastructure.Persistence
                 .HasOne(p => p.Curso)
                 .WithMany(c => c.CursoProgresoUsuarios)
                 .HasForeignKey(p => p.CursoId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<CursoLeccionCompletada>()
+                .HasIndex(x => new { x.UsuarioId, x.CursoId, x.LeccionId })
+                .IsUnique();
+
+            modelBuilder.Entity<UsuarioInsigniaCurso>()
+                .HasIndex(x => new { x.UsuarioId, x.CursoId, x.Tipo })
+                .IsUnique();
+
+            modelBuilder.Entity<UsuarioInsigniaCurso>()
+                .HasOne(i => i.Usuario)
+                .WithMany()
+                .HasForeignKey(i => i.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<UsuarioInsigniaCurso>()
+                .HasOne(i => i.Curso)
+                .WithMany()
+                .HasForeignKey(i => i.CursoId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Comentario>()

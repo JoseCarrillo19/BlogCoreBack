@@ -50,8 +50,18 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         [HttpPost("finalizar")]
         public async Task<IActionResult> FinalizarCurso([FromBody] CursoFinalizacionDto dto)
         {
-            await cursoUsuarioService.FinalizarCursoAsync(dto, currentUser.GetRequiredUserId());
-            return Ok(new { message = "Curso finalizado correctamente" });
+            var result = await cursoUsuarioService.FinalizarCursoAsync(
+                dto, currentUser.GetRequiredUserId());
+            return Ok(result);
+        }
+
+        [Authorize(Policy = PolicyNames.AuthenticatedUser)]
+        [HttpGet("logros-perfil")]
+        public async Task<IActionResult> ObtenerLogrosPerfil()
+        {
+            var logros = await cursoUsuarioService.ObtenerLogrosPerfilAsync(
+                currentUser.GetRequiredUserId());
+            return Ok(logros);
         }
 
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
@@ -59,8 +69,11 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         public async Task<IActionResult> ObtenerProgreso([FromQuery] int cursoId)
         {
             var usuarioId = currentUser.GetRequiredUserId();
-            var porcentaje = await cursoUsuarioService.ObtenerPorcentajeProgresoAsync(cursoId, usuarioId);
-            return Ok(new { cursoId, usuarioId, porcentaje });
+            var progreso = await cursoUsuarioService.ObtenerProgresoDetalladoAsync(cursoId, usuarioId);
+            if (progreso is null)
+                return NotFound(new { message = "No está inscrito en este curso." });
+
+            return Ok(progreso);
         }
 
         [Authorize(Policy = PolicyNames.AuthenticatedUser)]
