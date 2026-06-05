@@ -32,6 +32,15 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return Ok(result);
         }
 
+        [HttpGet("destacadas")]
+        public async Task<ActionResult<PagedResult<PublicacionListItemDto>>> GetDestacadas(
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 12)
+        {
+            var result = await _publicacionService.GetDestacadasPagedAsync(page, pageSize);
+            return Ok(result);
+        }
+
         [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpGet("completas")]
         public async Task<ActionResult<IEnumerable<PublicacionResponseDto>>> GetAllCompletas()

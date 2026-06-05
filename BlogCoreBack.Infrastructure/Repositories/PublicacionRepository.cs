@@ -77,6 +77,59 @@ namespace BlogCoreBack.Infrastructure.Repositories
             return (items, totalCount);
         }
 
+        public async Task<(IReadOnlyList<PublicacionListRow> Items, int TotalCount)> GetDestacadasPagedAsync(
+            int page,
+            int pageSize)
+        {
+            var query = _context.Publicaciones
+                .AsNoTracking()
+                .Where(p => p.EsDestacado);
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .OrderByDescending(p => p.FechaCreacion)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(p => new PublicacionListRow
+                {
+                    Id = p.Id,
+                    TituloCorto = p.TituloCorto,
+                    DescripcionCorta = p.DescripcionCorta,
+                    CategoriaId = p.CategoriaId,
+                    Categoria = p.Categoria != null ? p.Categoria.Nombre : "Sin categoría",
+                    CreadoPor = p.CreadoPor,
+                    FechaCreacion = p.FechaCreacion,
+                    TieneImagen = p.Imagen != null && p.Imagen.Length > 0,
+                    TieneDocumentoPdf = p.DocumentoPdf != null && p.DocumentoPdf.Length > 0,
+                    TotalReacciones = _context.Reacciones.Count(r => r.PublicacionId == p.Id),
+                    TotalComentarios = _context.Comentarios.Count(c => c.PublicacionId == p.Id),
+                    TotalVistas = _context.VistaPublicaciones.Count(v => v.PublicacionId == p.Id),
+                    EsDestacado = true,
+                    TiempoLecturaMinutos = p.TiempoLecturaMinutos,
+                })
+                .ToListAsync();
+
+            if (items.Count > 0)
+            {
+                var ids = items.Select(i => i.Id).ToList();
+                var etiquetasPorPub = await _context.PublicacionEtiquetas
+                    .Where(pe => ids.Contains(pe.PublicacionId))
+                    .Include(pe => pe.Etiqueta)
+                    .ToListAsync();
+
+                foreach (var item in items)
+                {
+                    item.Etiquetas = etiquetasPorPub
+                        .Where(pe => pe.PublicacionId == item.Id)
+                        .Select(pe => pe.Etiqueta!.Nombre)
+                        .ToList();
+                }
+            }
+
+            return (items, totalCount);
+        }
+
         public async Task<Publicacion?> GetByIdAsync(int id)
         {
             return await _context.Publicaciones

@@ -11,6 +11,7 @@ public interface IPublicacionService
         int? categoriaId,
         int page,
         int pageSize);
+    Task<PagedResult<PublicacionListItemDto>> GetDestacadasPagedAsync(int page, int pageSize);
     Task<IEnumerable<PublicacionResponseDto>> GetAllAsync();
     Task<PublicacionResponseDto?> GetByIdAsync(int id);
     Task<int> CreateAsync(PublicacionCreateDto dto);

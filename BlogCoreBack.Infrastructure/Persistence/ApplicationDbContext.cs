@@ -33,6 +33,8 @@ namespace BlogCoreBack.Infrastructure.Persistence
         public DbSet<RegistroAuditoria> RegistrosAuditoria { get; set; }
         public DbSet<MuralPublicacion> MuralPublicaciones { get; set; }
         public DbSet<MuralComentario> MuralComentarios { get; set; }
+        public DbSet<OracionPeticion> OracionPeticiones { get; set; }
+        public DbSet<OracionIntercesion> OracionIntercesiones { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -131,6 +133,32 @@ namespace BlogCoreBack.Infrastructure.Persistence
                 .WithMany()
                 .HasForeignKey(c => c.UsuarioId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<OracionPeticion>(entity =>
+            {
+                entity.Property(p => p.Titulo).HasMaxLength(200);
+                entity.Property(p => p.Estado).HasMaxLength(50);
+                entity.HasOne(p => p.Usuario)
+                    .WithMany()
+                    .HasForeignKey(p => p.UsuarioId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<OracionIntercesion>()
+                .HasOne(i => i.OracionPeticion)
+                .WithMany(p => p.Intercesiones)
+                .HasForeignKey(i => i.OracionPeticionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<OracionIntercesion>()
+                .HasOne(i => i.Usuario)
+                .WithMany()
+                .HasForeignKey(i => i.UsuarioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<OracionIntercesion>()
+                .HasIndex(i => new { i.OracionPeticionId, i.UsuarioId })
+                .IsUnique();
         }
     }
 }

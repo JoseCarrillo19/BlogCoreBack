@@ -44,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IReaccionService, ReaccionService>();
         services.AddScoped<IComentarioService, ComentarioService>();
         services.AddScoped<IMuralService, MuralService>();
+        services.AddScoped<IOracionService, OracionService>();
 
         services.AddValidatorsFromAssemblyContaining<RegisterDtoValidator>();
 

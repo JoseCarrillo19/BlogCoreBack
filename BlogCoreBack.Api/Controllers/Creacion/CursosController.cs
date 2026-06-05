@@ -18,6 +18,14 @@ namespace BlogCoreBack.Api.Controllers.Creacion
         }
 
         [Authorize(Policy = PolicyNames.ContentManagement)]
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<CursoListadoDto>>> ListarCursos()
+        {
+            var cursos = await _cursoService.GetAllForAdminAsync();
+            return Ok(cursos);
+        }
+
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpPost]
         [Consumes("multipart/form-data")]
         public async Task<IActionResult> CrearCurso([FromForm] CursoCreateDto dto)
@@ -38,6 +46,18 @@ namespace BlogCoreBack.Api.Controllers.Creacion
             return NoContent();
         }
 
+        [Authorize(Policy = PolicyNames.ContentManagement)]
+        [HttpGet("{id}/inscritos")]
+        public async Task<ActionResult<CursoInscritosResumenDto>> ObtenerInscritos(int id)
+        {
+            var resumen = await _cursoService.ObtenerInscritosAsync(id);
+            if (resumen == null)
+                return NotFound();
+
+            return Ok(resumen);
+        }
+
+        [Authorize(Policy = PolicyNames.ContentManagement)]
         [HttpGet("{id}")]
         public async Task<ActionResult<CursoFormDto>> ObtenerCurso(int id)
         {
@@ -46,6 +66,17 @@ namespace BlogCoreBack.Api.Controllers.Creacion
                 return NotFound();
 
             return Ok(curso);
+        }
+
+        [Authorize(Policy = PolicyNames.ContentManagement)]
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> EliminarCurso(int id)
+        {
+            var eliminado = await _cursoService.EliminarCursoAsync(id);
+            if (!eliminado)
+                return NotFound();
+
+            return NoContent();
         }
     }
 }

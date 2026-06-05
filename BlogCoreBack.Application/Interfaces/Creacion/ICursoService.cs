@@ -10,4 +10,7 @@ public interface ICursoService
 	Task EditarCursoAsync(CursoEditDto dto);
 	Task<CursoFormDto?> ObtenerCursoParaEdicionAsync(int id);
 	Task<CursoFormDto?> ObtenerCursoCompletoAsync(int id);
+	Task<IEnumerable<CursoListadoDto>> GetAllForAdminAsync();
+	Task<bool> EliminarCursoAsync(int id);
+	Task<CursoInscritosResumenDto?> ObtenerInscritosAsync(int cursoId);
 }

@@ -10,6 +10,9 @@ namespace BlogCoreBack.Domain.Repositories
             int? categoriaId,
             int page,
             int pageSize);
+        Task<(IReadOnlyList<PublicacionListRow> Items, int TotalCount)> GetDestacadasPagedAsync(
+            int page,
+            int pageSize);
         Task<Publicacion?> GetByIdAsync(int id);
         Task<int> CreateAsync(Publicacion entity);
         Task<bool> UpdateAsync(Publicacion entity);
