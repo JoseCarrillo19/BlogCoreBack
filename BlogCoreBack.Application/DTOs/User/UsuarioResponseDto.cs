@@ -11,5 +11,6 @@
         public int RolId { get; set; }
         public string RolNombre { get; set; } = default!;
         public DateTime FechaRegistro { get; set; }
+        public bool PendienteRevision { get; set; }
     }
 }

@@ -11,7 +11,20 @@ namespace BlogCoreBack.Infrastructure.Repositories
 
         public async Task<IEnumerable<Slider>> GetAllAsync()
         {
-            return await _context.Sliders.ToListAsync();
+            return await _context.Sliders
+                .AsNoTracking()
+                .Select(s => new Slider
+                {
+                    Id = s.Id,
+                    Nombre = s.Nombre,
+                    Descripcion = s.Descripcion,
+                    Estado = s.Estado,
+                    Fecha = s.Fecha,
+                    CreadoPor = s.CreadoPor,
+                    ModificadoPor = s.ModificadoPor,
+                    Imagen = s.Imagen != null && s.Imagen.Length > 0 ? new byte[] { 1 } : null
+                })
+                .ToListAsync();
         }
 
         public async Task<Slider?> GetByIdAsync(int id)
@@ -57,6 +70,15 @@ namespace BlogCoreBack.Infrastructure.Repositories
             _context.Sliders.Update(slider);
             await _context.SaveChangesAsync();
             return true;
+        }
+
+        public async Task<byte[]?> GetImagenAsync(int id)
+        {
+            return await _context.Sliders
+                .AsNoTracking()
+                .Where(s => s.Id == id)
+                .Select(s => s.Imagen)
+                .FirstOrDefaultAsync();
         }
     }
 }

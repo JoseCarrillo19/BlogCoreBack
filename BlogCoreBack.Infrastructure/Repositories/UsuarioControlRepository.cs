@@ -57,5 +57,42 @@ namespace BlogCoreBack.Infrastructure.Repositories
             await _context.SaveChangesAsync();
             return true;
         }
+
+        public async Task<IEnumerable<Rol>> GetRolesAsync()
+        {
+            return await _context.Roles
+                .AsNoTracking()
+                .OrderBy(r => r.Id)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Usuario>> GetPendientesRevisionAsync()
+        {
+            return await _context.Usuarios
+                .AsNoTracking()
+                .Include(u => u.Rol)
+                .Where(u => u.PendienteRevision)
+                .OrderByDescending(u => u.FechaRegistro)
+                .ToListAsync();
+        }
+
+        public async Task<bool> RevisarRegistroAsync(int id, int rolId, string? modificadoPor)
+        {
+            var usuario = await _context.Usuarios.FindAsync(id);
+            if (usuario is null)
+                return false;
+
+            var rolExiste = await _context.Roles.AnyAsync(r => r.Id == rolId);
+            if (!rolExiste)
+                return false;
+
+            usuario.RolId = rolId;
+            usuario.PendienteRevision = false;
+            usuario.FechaModificacion = DateTime.UtcNow;
+            usuario.ModificadoPor = modificadoPor;
+
+            await _context.SaveChangesAsync();
+            return true;
+        }
     }
 }

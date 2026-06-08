@@ -29,7 +29,10 @@ public class RegistroService(
             Email = request.Email,
             PhoneNumber = request.PhoneNumber,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
-            RolId = rolId
+            RolId = rolId,
+            PendienteRevision = true,
+            FechaRegistro = DateTime.UtcNow,
+            Activo = true
         };
 
         await usuarioRepo.RegistrarUsuarioAsync(usuario);

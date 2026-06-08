@@ -14,6 +14,7 @@
 
         public DateTime? FechaModificacion { get; set; }
         public string? ModificadoPor { get; set; }
+        public bool PendienteRevision { get; set; }
 
         public byte[]? FotoPerfil { get; set; }
         public string? FotoPerfilContentType { get; set; }

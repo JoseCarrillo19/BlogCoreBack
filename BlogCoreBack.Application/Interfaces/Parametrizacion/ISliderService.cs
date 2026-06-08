@@ -17,4 +17,6 @@ public interface ISliderService
 	Task<bool> DeleteAsync(int id);
 
 	Task<bool> ToggleEstadoAsync(SliderToggleEstadoDto dto);
+
+	Task<(byte[] Data, string ContentType)?> GetImagenAsync(int id);
 }

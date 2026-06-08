@@ -1,6 +1,6 @@
 ﻿using BlogCoreBack.Api.Authorization;
 using BlogCoreBack.Application.DTOs.User;
-using BlogCoreBack.Application.Interfaces;
+using BlogCoreBack.Application.Interfaces.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,7 +20,21 @@ public class UsuariosController(IUsuarioService usuarioService) : ControllerBase
         return Ok(usuarios);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("roles")]
+    public async Task<ActionResult<IEnumerable<RolResponseDto>>> GetRoles()
+    {
+        var roles = await _usuarioService.GetRolesAsync();
+        return Ok(roles);
+    }
+
+    [HttpGet("pendientes-revision")]
+    public async Task<ActionResult<IEnumerable<UsuarioResponseDto>>> GetPendientesRevision()
+    {
+        var usuarios = await _usuarioService.GetPendientesRevisionAsync();
+        return Ok(usuarios);
+    }
+
+    [HttpGet("{id:int}")]
     public async Task<ActionResult<UsuarioResponseDto>> GetById(int id)
     {
         var usuario = await _usuarioService.GetByIdAsync(id);
@@ -30,7 +44,7 @@ public class UsuariosController(IUsuarioService usuarioService) : ControllerBase
         return Ok(usuario);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:int}")]
     public async Task<ActionResult> Update(int id, [FromBody] UsuarioEditDto dto)
     {
         if (id != dto.Id)
@@ -43,7 +57,20 @@ public class UsuariosController(IUsuarioService usuarioService) : ControllerBase
         return NoContent();
     }
 
-    [HttpPatch("estado/{id}")]
+    [HttpPatch("{id:int}/revisar")]
+    public async Task<ActionResult> RevisarRegistro(int id, [FromBody] UsuarioRevisarDto dto)
+    {
+        if (id != dto.Id)
+            return BadRequest();
+
+        var success = await _usuarioService.RevisarRegistroAsync(dto);
+        if (!success)
+            return NotFound();
+
+        return NoContent();
+    }
+
+    [HttpPatch("estado/{id:int}")]
     public async Task<ActionResult> ToggleEstado(int id, [FromBody] UsuarioUpdateEstadoDto dto)
     {
         if (id != dto.Id)

@@ -18,6 +18,16 @@ namespace BlogCoreBack.Api.Controllers.Parametrizacion
             return Ok(sliders);
         }
 
+        [HttpGet("{id}/imagen")]
+        public async Task<IActionResult> ObtenerImagen(int id)
+        {
+            var imagen = await _sliderService.GetImagenAsync(id);
+            if (imagen is null)
+                return NotFound();
+
+            return File(imagen.Value.Data, imagen.Value.ContentType);
+        }
+
         [HttpGet("{id}")]
         public async Task<ActionResult<SliderResponseDto>> GetById(int id)
         {

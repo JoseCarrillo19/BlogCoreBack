@@ -30,32 +30,36 @@ public class UsuarioService : IUsuarioService
 			Email = u.Email,
 			PhoneNumber = u.PhoneNumber,
 			RolId = u.RolId,
-			RolNombre = (u.Rol?.Nombre ?? string.Empty),
-			Activo = u.Activo,
-			FechaRegistro = u.FechaRegistro
-		});
-	}
+            RolNombre = (u.Rol?.Nombre ?? string.Empty),
+            Activo = u.Activo,
+            FechaRegistro = u.FechaRegistro,
+            PendienteRevision = u.PendienteRevision
+        });
+    }
 
-	public async Task<UsuarioResponseDto?> GetByIdAsync(int id)
-	{
-		Usuario u = await _usuarioRepository.GetByIdAsync(id);
-		if (u == null)
-		{
-			return null;
-		}
-		return new UsuarioResponseDto
-		{
-			Id = u.Id,
-			FirstName = u.FirstName,
-			LastName = u.LastName,
-			Email = u.Email,
-			PhoneNumber = u.PhoneNumber,
-			RolId = u.RolId,
-			RolNombre = (u.Rol?.Nombre ?? string.Empty),
-			Activo = u.Activo,
-			FechaRegistro = u.FechaRegistro
-		};
-	}
+    public async Task<UsuarioResponseDto?> GetByIdAsync(int id)
+    {
+        Usuario u = await _usuarioRepository.GetByIdAsync(id);
+        if (u == null)
+        {
+            return null;
+        }
+        return MapUsuario(u);
+    }
+
+    private static UsuarioResponseDto MapUsuario(Usuario u) => new()
+    {
+        Id = u.Id,
+        FirstName = u.FirstName,
+        LastName = u.LastName,
+        Email = u.Email,
+        PhoneNumber = u.PhoneNumber,
+        RolId = u.RolId,
+        RolNombre = u.Rol?.Nombre ?? string.Empty,
+        Activo = u.Activo,
+        FechaRegistro = u.FechaRegistro,
+        PendienteRevision = u.PendienteRevision
+    };
 
 	public async Task<int> CreateAsync(UsuarioCreateDto dto)
 	{
@@ -87,20 +91,44 @@ public class UsuarioService : IUsuarioService
 		usuario.RolId = dto.RolId;
 		usuario.Activo = dto.Activo;
 		usuario.FechaModificacion = DateTime.UtcNow;
-		usuario.ModificadoPor = dto.ModificadoPor;
-		return await _usuarioRepository.UpdateAsync(usuario);
-	}
+        usuario.ModificadoPor = dto.ModificadoPor;
+        return await _usuarioRepository.UpdateAsync(usuario);
+    }
 
-	public async Task<bool> UpdateEstadoAsync(UsuarioUpdateEstadoDto dto)
-	{
-		Usuario usuario = await _usuarioRepository.GetByIdAsync(dto.Id);
-		if (usuario == null)
-		{
-			return false;
-		}
-		usuario.Activo = dto.Activo;
-		usuario.FechaModificacion = DateTime.UtcNow;
-		usuario.ModificadoPor = dto.ModificadoPor;
-		return await _usuarioRepository.UpdateAsync(usuario);
-	}
+    public async Task<bool> UpdateEstadoAsync(UsuarioUpdateEstadoDto dto)
+    {
+        Usuario usuario = await _usuarioRepository.GetByIdAsync(dto.Id);
+        if (usuario == null)
+        {
+            return false;
+        }
+        usuario.Activo = dto.Activo;
+        usuario.FechaModificacion = DateTime.UtcNow;
+        usuario.ModificadoPor = dto.ModificadoPor;
+        return await _usuarioRepository.UpdateAsync(usuario);
+    }
+
+    public async Task<IEnumerable<RolResponseDto>> GetRolesAsync()
+    {
+        return (await _usuarioRepository.GetRolesAsync())
+            .Select(r => new RolResponseDto
+            {
+                Id = r.Id,
+                Nombre = r.Nombre
+            });
+    }
+
+    public async Task<IEnumerable<UsuarioResponseDto>> GetPendientesRevisionAsync()
+    {
+        return (await _usuarioRepository.GetPendientesRevisionAsync())
+            .Select(MapUsuario);
+    }
+
+    public async Task<bool> RevisarRegistroAsync(UsuarioRevisarDto dto)
+    {
+        return await _usuarioRepository.RevisarRegistroAsync(
+            dto.Id,
+            dto.RolId,
+            dto.ModificadoPor);
+    }
 }

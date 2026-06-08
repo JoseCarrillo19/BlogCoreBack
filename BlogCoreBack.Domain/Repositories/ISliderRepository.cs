@@ -10,5 +10,6 @@ namespace BlogCoreBack.Domain.Repositories
         Task<bool> UpdateAsync(Slider slider);
         Task<bool> DeleteAsync(int id);
         Task<bool> ToggleEstadoAsync(int id, bool nuevoEstado);
+        Task<byte[]?> GetImagenAsync(int id);
     }
 }

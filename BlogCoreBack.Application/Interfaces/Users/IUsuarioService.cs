@@ -15,4 +15,10 @@ public interface IUsuarioService
 	Task<bool> UpdateAsync(UsuarioEditDto dto);
 
 	Task<bool> UpdateEstadoAsync(UsuarioUpdateEstadoDto dto);
+
+	Task<IEnumerable<RolResponseDto>> GetRolesAsync();
+
+	Task<IEnumerable<UsuarioResponseDto>> GetPendientesRevisionAsync();
+
+	Task<bool> RevisarRegistroAsync(UsuarioRevisarDto dto);
 }

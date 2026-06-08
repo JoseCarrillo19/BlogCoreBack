@@ -32,6 +32,9 @@ public static class ServiceCollectionExtensions
 
         var cors = configuration.GetSection(CorsSettings.SectionName).Get<CorsSettings>()
             ?? new CorsSettings();
+        var configuredOrigins = new HashSet<string>(
+            cors.AllowedOrigins ?? [],
+            StringComparer.OrdinalIgnoreCase);
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserService, HttpContextCurrentUserService>();
@@ -41,7 +44,7 @@ public static class ServiceCollectionExtensions
             options.AddPolicy("AllowFrontend", policy =>
             {
                 policy
-                    .WithOrigins(cors.AllowedOrigins)
+                    .SetIsOriginAllowed(origin => IsAllowedCorsOrigin(origin, configuredOrigins))
                     .AllowAnyHeader()
                     .AllowAnyMethod()
                     .AllowCredentials();
@@ -130,5 +133,30 @@ public static class ServiceCollectionExtensions
         });
 
         return services;
+    }
+
+    private static bool IsAllowedCorsOrigin(string origin, HashSet<string> configuredOrigins)
+    {
+        if (string.IsNullOrWhiteSpace(origin))
+            return false;
+
+        if (configuredOrigins.Contains(origin))
+            return true;
+
+        if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+            return false;
+
+        if (uri.Scheme is not ("http" or "https"))
+            return false;
+
+        var host = uri.Host;
+
+        if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+            || host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -22,7 +22,8 @@ public class SliderService(ISliderRepository repo) : ISliderService
 			Id = s.Id,
 			Nombre = s.Nombre,
 			Descripcion = s.Descripcion,
-			Imagen = ((s.Imagen != null) ? ("data:image/png;base64," + Convert.ToBase64String(s.Imagen)) : null),
+			Imagen = null,
+			TieneImagen = s.Imagen != null && s.Imagen.Length > 0,
 			Estado = s.Estado,
 			Fecha = s.Fecha,
 			CreadoPor = s.CreadoPor,
@@ -42,7 +43,8 @@ public class SliderService(ISliderRepository repo) : ISliderService
 			Id = s.Id,
 			Nombre = s.Nombre,
 			Descripcion = s.Descripcion,
-			Imagen = ((s.Imagen != null) ? ("data:image/png;base64," + Convert.ToBase64String(s.Imagen)) : null),
+			Imagen = null,
+			TieneImagen = s.Imagen != null && s.Imagen.Length > 0,
 			Estado = s.Estado,
 			Fecha = s.Fecha,
 			CreadoPor = s.CreadoPor,
@@ -107,5 +109,36 @@ public class SliderService(ISliderRepository repo) : ISliderService
 	public async Task<bool> ToggleEstadoAsync(SliderToggleEstadoDto dto)
 	{
 		return await repo.ToggleEstadoAsync(dto.Id, dto.Estado);
+	}
+
+	public async Task<(byte[] Data, string ContentType)?> GetImagenAsync(int id)
+	{
+		var imagen = await repo.GetImagenAsync(id);
+		if (imagen is null || imagen.Length == 0)
+			return null;
+
+		return (imagen, ResolveContentType(imagen));
+	}
+
+	private static string ResolveContentType(byte[] imagen)
+	{
+		if (imagen.Length >= 3 && imagen[0] == 0xFF && imagen[1] == 0xD8 && imagen[2] == 0xFF)
+			return "image/jpeg";
+
+		if (imagen.Length >= 8
+			&& imagen[0] == 0x89 && imagen[1] == 0x50 && imagen[2] == 0x4E && imagen[3] == 0x47)
+			return "image/png";
+
+		if (imagen.Length >= 12
+			&& imagen[4] == 0x66 && imagen[5] == 0x74 && imagen[6] == 0x79 && imagen[7] == 0x70)
+		{
+			var brand = System.Text.Encoding.ASCII.GetString(imagen, 8, 4);
+			if (brand.StartsWith("avif", StringComparison.Ordinal) || brand.StartsWith("avis", StringComparison.Ordinal))
+				return "image/avif";
+			if (brand.StartsWith("webp", StringComparison.Ordinal))
+				return "image/webp";
+		}
+
+		return "application/octet-stream";
 	}
 }
