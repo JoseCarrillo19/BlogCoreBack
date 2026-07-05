@@ -19,7 +19,8 @@ public static class AuthorizationExtensions
                 policy.RequireRole(
                     AppRoles.SuperAdmin,
                     AppRoles.Admin,
-                    AppRoles.Usuario));
+                    AppRoles.Usuario,
+                    AppRoles.Miembro));
         });
 
         return services;
