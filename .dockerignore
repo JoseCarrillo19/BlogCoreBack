@@ -1,0 +1,13 @@
+**/.git
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/out
+**/*.user
+**/*.suo
+**/TestResults
+BlogCoreBack.Test
+**/*.md
+**/.dockerignore
+**/Dockerfile*

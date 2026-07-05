@@ -157,6 +157,7 @@ public static class ServiceCollectionExtensions
             return true;
         }
 
-        return host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase);
+        return host.EndsWith(".vercel.app", StringComparison.OrdinalIgnoreCase)
+            || host.EndsWith(".onrender.com", StringComparison.OrdinalIgnoreCase);
     }
 }
