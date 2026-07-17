@@ -6,6 +6,7 @@ public static class WebApplicationExtensions
 {
     public static WebApplication UseBlogCorePipeline(this WebApplication app)
     {
+        app.UseForwardedHeaders();
         app.UseMiddleware<GlobalExceptionMiddleware>();
 
         if (app.Environment.IsDevelopment())
@@ -18,7 +19,12 @@ public static class WebApplicationExtensions
             });
         }
 
-        app.UseHttpsRedirection();
+        // En Render el TLS termina en el proxy; no forzar redirect HTTPS dentro del contenedor.
+        if (app.Environment.IsDevelopment())
+        {
+            app.UseHttpsRedirection();
+        }
+
         app.UseCors("AllowFrontend");
         app.UseRateLimiter();
         app.UseAuthentication();

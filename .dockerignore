@@ -1,0 +1,15 @@
+**/.git
+**/.vs
+**/bin
+**/obj
+**/TestResults
+**/*.user
+**/*.suo
+**/node_modules
+**/.idea
+**/logs
+**/*.md
+.env
+.env.*
+**/Properties/PublishProfiles
+**/Properties/serviceDependencies*.json

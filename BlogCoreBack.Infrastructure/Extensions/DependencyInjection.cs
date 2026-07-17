@@ -11,8 +11,18 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? configuration["DATABASE_URL"];
+
+        // Render a veces entrega URI postgres://...; Npgsql la acepta directamente.
+        if (!string.IsNullOrWhiteSpace(connectionString)
+            && connectionString.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase))
+        {
+            connectionString = "postgresql://" + connectionString["postgres://".Length..];
+        }
+
         services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+            options.UseNpgsql(connectionString));
 
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IAuthRepository, AuthRepository>();

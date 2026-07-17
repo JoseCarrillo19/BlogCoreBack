@@ -1,0 +1,32 @@
+# Blueprint opcional. Si ya tienes la DB creada en Render, usa el dashboard
+# y pega las variables de entorno manualmente (recomendado).
+services:
+  - type: web
+    name: blogcoreback-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Jwt__Key
+        sync: false
+      - key: Jwt__Issuer
+        value: BlogCoreBack
+      - key: Jwt__Audience
+        value: BlogCoreFront
+      - key: Jwt__AccessTokenMinutes
+        value: "50"
+      - key: Jwt__RefreshTokenMinutes
+        value: "60"
+      - key: Aes__Key
+        value: 0123456789ABCDEF0123456789ABCDEF
+      - key: Aes__Iv
+        value: "0000000000000000"
+      - key: Cors__AllowedOrigins__0
+        value: https://blog-core-app.vercel.app

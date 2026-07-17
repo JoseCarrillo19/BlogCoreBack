@@ -38,11 +38,10 @@ namespace BlogCoreBack.Infrastructure.Repositories
 
         public async Task<RefreshToken?> GetRefreshTokenAsync(string refreshToken)
         {
-            var colombiaZone = TimeZoneInfo.FindSystemTimeZoneById("America/Bogota");
-            var colombiaNow = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, colombiaZone);
+            var utcNow = DateTime.UtcNow;
 
             return await _context.RefreshTokens
-                .FirstOrDefaultAsync(r => r.Token == refreshToken && r.IsActive && r.Expiration > colombiaNow);
+                .FirstOrDefaultAsync(r => r.Token == refreshToken && r.IsActive && r.Expiration > utcNow);
         }
 
 
